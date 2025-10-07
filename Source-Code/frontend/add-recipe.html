@@ -1,0 +1,236 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Add Recipe – FlavorVault</title>
+  <link rel="stylesheet" href="style.css" />
+  <script src="script.js" defer></script>
+  <style>
+    .add-recipe-page h1 { text-align: center; margin: 25px 0; }
+  </style>
+  </head>
+
+<body class="add-recipe-page">
+  <header>
+    <div class="container">
+      <h1 class="logo">FlavorVault</h1>
+      <nav>
+        <div class="menu-icon" onclick="toggleMenu()">☰</div>
+        <ul class="nav-list">
+          <li><a href="index.html">Home</a></li>
+          <li><a href="recipes.html">Recipes</a></li>
+          <li><a href="about.html">About</a></li>
+          <li class="signup-btn"><a href="signup.html">Sign Up</a></li>
+        </ul>
+      </nav>
+    </div>
+  </header>
+
+  <main class="container">
+    <h1>Add a New Recipe</h1>
+    <form id="addRecipeForm" class="recipe-form">
+      <div class="form-group">
+        <label for="title">Title</label>
+        <input type="text" id="title" name="title" required />
+      </div>
+      <div class="form-group">
+        <label for="description">Short Description</label>
+        <textarea id="description" name="description" rows="3" required></textarea>
+      </div>
+      <div class="form-group">
+        <label for="ingredients">Ingredients (one per line)</label>
+        <textarea id="ingredients" name="ingredients" rows="5" placeholder="2 cups flour\n1 tsp salt" required></textarea>
+      </div>
+      <div class="form-group">
+        <label for="instructions">Instructions (one step per line)</label>
+        <textarea id="instructions" name="instructions" rows="6" placeholder="Preheat oven...\nMix ingredients..." required></textarea>
+      </div>
+      <div class="form-group">
+        <label for="category">Category</label>
+        <select id="category" name="category" required>
+          <option value="dessert">Dessert</option>
+          <option value="main">Main</option>
+          <option value="appetizer">Appetizer</option>
+          <option value="beverage">Beverage</option>
+        </select>
+      </div>
+      <div class="form-group">
+        <label for="prep_time">Prep Time (mins)</label>
+        <input type="number" id="prep_time" name="prep_time" min="0" required />
+      </div>
+      <div class="form-group">
+        <label for="cook_time">Cook Time (mins)</label>
+        <input type="number" id="cook_time" name="cook_time" min="0" required />
+      </div>
+      <div class="form-group">
+        <label for="servings">Servings</label>
+        <input type="number" id="servings" name="servings" min="1" required />
+      </div>
+      <div class="form-group">
+        <label for="image_url">Image URL</label>
+        <input type="url" id="image_url" name="image_url" placeholder="https://..." />
+      </div>
+      <div class="form-group">
+        <label for="video_url">YouTube Video URL (optional)</label>
+        <input type="url" id="video_url" name="video_url" placeholder="https://www.youtube.com/watch?v=..." />
+      </div>
+      <div class="form-actions">
+        <button type="submit" class="btn-primary">Save Recipe</button>
+        <a href="index.html" class="btn-secondary">Cancel</a>
+      </div>
+    </form>
+  </main>
+
+  <footer>
+    <div>
+      <p>&copy; 2025 FlavorVault</p>
+    </div>
+  </footer>
+</body>
+
+</html>
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Add Recipe - FlavorVault</title>
+    <link rel="stylesheet" href="style.css">
+</head>
+<body>
+    <header>
+        <div class="container">
+            <h1 class="logo">FlavorVault</h1>
+            <nav>
+                <div class="menu-icon" onclick="toggleMenu()">&#9776;</div>
+                <ul class="nav-list">
+                    <li><a href="index.html">Home</a></li>
+                    <li><a href="recipes.html">Recipes</a></li>
+                    <li><a href="about.html">About</a></li>
+                    <li class="signup-btn">
+                        <a href="profile.html">Profile</a>
+                        <a href="#" onclick="logout()">Logout</a>
+                    </li>
+                </ul>
+            </nav>
+        </div>
+    </header>
+
+    <main class="add-recipe-page">
+        <div class="container">
+            <h1>Add New Recipe</h1>
+            <form id="addRecipeForm" class="recipe-form">
+                <div class="form-group">
+                    <label for="title">Recipe Title *</label>
+                    <input type="text" id="title" name="title" required>
+                </div>
+
+                <div class="form-group">
+                    <label for="description">Description *</label>
+                    <textarea id="description" name="description" rows="3" required></textarea>
+                </div>
+
+                <div class="form-group">
+                    <label for="category">Category *</label>
+                    <select id="category" name="category" required>
+                        <option value="">Select Category</option>
+                        <option value="appetizer">Appetizer</option>
+                        <option value="main">Main Course</option>
+                        <option value="dessert">Dessert</option>
+                        <option value="beverage">Beverage</option>
+                    </select>
+                </div>
+
+                <div class="form-row">
+                    <div class="form-group">
+                        <label for="prep_time">Prep Time (minutes) *</label>
+                        <input type="number" id="prep_time" name="prep_time" min="0" required>
+                    </div>
+                    <div class="form-group">
+                        <label for="cook_time">Cook Time (minutes) *</label>
+                        <input type="number" id="cook_time" name="cook_time" min="0" required>
+                    </div>
+                    <div class="form-group">
+                        <label for="servings">Servings *</label>
+                        <input type="number" id="servings" name="servings" min="1" required>
+                    </div>
+                </div>
+
+                <div class="form-group">
+                    <label for="ingredients">Ingredients * (one per line)</label>
+                    <textarea id="ingredients" name="ingredients" rows="8" placeholder="1 cup flour&#10;2 eggs&#10;1/2 cup milk" required></textarea>
+                </div>
+
+                <div class="form-group">
+                    <label for="instructions">Instructions * (one step per line)</label>
+                    <textarea id="instructions" name="instructions" rows="8" placeholder="Preheat oven to 350°F&#10;Mix dry ingredients&#10;Add wet ingredients" required></textarea>
+                </div>
+
+                <div class="form-group">
+                    <label for="image_url">Recipe Image URL</label>
+                    <input type="url" id="image_url" name="image_url" placeholder="https://example.com/image.jpg">
+                </div>
+
+                <div class="form-group">
+                    <label for="video_url">Recipe Video URL</label>
+                    <input type="url" id="video_url" name="video_url" placeholder="https://youtube.com/watch?v=...">
+                </div>
+
+                <div class="form-actions">
+                    <button type="submit" class="btn-primary">Add Recipe</button>
+                    <a href="index.html" class="btn-secondary">Cancel</a>
+                </div>
+            </form>
+        </div>
+    </main>
+
+    <script src="script.js"></script>
+    <script>
+        // Handle add recipe form submission
+        document.getElementById('addRecipeForm').addEventListener('submit', async (e) => {
+            e.preventDefault();
+            
+            const token = localStorage.getItem('token');
+            if (!token) {
+                alert('Please login first');
+                window.location.href = 'login.html';
+                return;
+            }
+
+            const formData = new FormData(e.target);
+            const data = Object.fromEntries(formData);
+            
+            // Convert numbers
+            data.prep_time = parseInt(data.prep_time);
+            data.cook_time = parseInt(data.cook_time);
+            data.servings = parseInt(data.servings);
+
+            try {
+                const response = await fetch('http://localhost:3000/api/recipes', {
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'application/json',
+                        'Authorization': `Bearer ${token}`
+                    },
+                    body: JSON.stringify(data)
+                });
+
+                const result = await response.json();
+                
+                if (response.ok) {
+                    alert('Recipe added successfully!');
+                    window.location.href = 'index.html';
+                } else {
+                    alert(result.error || 'Failed to add recipe');
+                }
+            } catch (error) {
+                console.error('Error:', error);
+                alert('Failed to add recipe');
+            }
+        });
+    </script>
+</body>
+</html>

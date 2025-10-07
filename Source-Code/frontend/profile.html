@@ -1,0 +1,87 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>FlavorVault – Profile</title>
+  <link rel="stylesheet" href="style.css" />
+  <script src="script.js" defer></script>
+</head>
+<body>
+  <header>
+    <div class="container">
+      <h1 class="logo">FlavorVault</h1>
+      <nav>
+        <div class="menu-icon" onclick="toggleMenu()">☰</div>
+        <ul class="nav-list">
+          <li><a href="index.html">Home</a></li>
+          <li><a href="recipes.html">Recipes</a></li>
+          <li><a href="about.html">About</a></li>
+          <li class="signup-btn"><a href="logout" onclick="logout();return false;">Logout</a></li>
+        </ul>
+      </nav>
+    </div>
+  </header>
+
+  <main class="profile-page container">
+    <h1>Your Profile</h1>
+    <section id="user-recipes">
+      <h2>Your Recipes</h2>
+      <div id="recipes-list" class="recipe-list"></div>
+      <p id="no-recipes" style="display:none;">You haven't added any recipes yet.</p>
+    </section>
+
+    <section id="favorite-recipes" style="margin-top: 50px;">
+      <h2>Your Favorite Recipes</h2>
+      <div id="favorites-list" class="recipe-list"></div>
+      <p id="no-favorites" style="display:none;">No favorite recipes added yet.</p>
+    </section>
+  </main>
+
+  <footer>
+    <div>
+      <p>&copy; 2025 FlavorVault</p>
+    </div>
+  </footer>
+
+  <script>
+    document.addEventListener('DOMContentLoaded', async () => {
+      if (!isLoggedIn()) {
+        alert('Please log in to view your profile.');
+        window.location.href = 'login.html';
+        return;
+      }
+
+      const token = localStorage.getItem('token');
+
+      // Fetch user's own recipes
+      try {
+        const res = await fetch(`${API_BASE}/recipes`);
+        const allRecipes = await res.json();
+        const user = getCurrentUser();
+        const userRecipes = allRecipes.filter(r => r.user_id === user.id);
+        const recipesList = document.getElementById('recipes-list');
+        const noRecipes = document.getElementById('no-recipes');
+
+        if (userRecipes.length === 0) {
+          noRecipes.style.display = 'block';
+        } else {
+          noRecipes.style.display = 'none';
+          userRecipes.forEach(recipe => {
+            const card = document.createElement('div');
+            card.className = 'recipe-card';
+            card.innerHTML = `
+              <img src="${recipe.image_url || '/images/default-recipe.jpg'}" alt="${recipe.title}" />
+              <h3>${recipe.title}</h3>
+              <p>${recipe.description}</p>
+              <a href="recipe-detail.html?id=${recipe.id}">View</a>
+              <!-- You can add edit/delete buttons here in future -->
+            `;
+            recipesList.appendChild(card);
+          });
+        }
+      } catch (err) {
+        console.error('Failed to load user recipes:', err);
+      }
+
+      // Fetch

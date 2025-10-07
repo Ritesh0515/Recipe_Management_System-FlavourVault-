@@ -5,54 +5,59 @@ const bcrypt = require('bcryptjs');
 const jwt = require('jsonwebtoken');
 const cors = require('cors');
 const bodyParser = require('body-parser');
+const path = require('path');
 
 // 2. Create Express app
 const app = express();
-const PORT = 3000;
+const PORT = process.env.PORT || 3000;
+const JWT_SECRET = process.env.JWT_SECRET || 'your-secret-key';
 
-// 3. Middleware (helpers)
-app.use(cors());
+// 3. Middleware
+app.use(cors({
+  origin: 'http://localhost:3000',
+  credentials: true
+}));
 app.use(bodyParser.json());
 app.use(bodyParser.urlencoded({ extended: true }));
 
-// 4. Database connection
+// 4. Serve static frontend
+app.use(express.static(path.join(__dirname, '../frontend')));
+
+// 5. Database connection
 const db = mysql.createConnection({
   host: 'localhost',
-  user: 'root',          // MySQL username
-  password: 'MYSQL@0515#_ritesh',  // MySQL password
+  user: 'root',
+  password: 'MYSQL@0515#_ritesh',
   database: 'flavorvault'
 });
-db.connect((err) => {
-  if (err) {
-    console.log('Database connection failed:', err);
-  } else {
-    console.log('Connected to MySQL database');
-  }
+db.connect(err => {
+  if (err) console.error('Database connection failed:', err);
+  else console.log('Connected to MySQL database');
 });
 
-// 5. Authentication middleware
+// 6. Authentication middleware
 function authenticateToken(req, res, next) {
   const authHeader = req.headers['authorization'];
   const token = authHeader && authHeader.split(' ')[1];
   if (!token) return res.sendStatus(401);
-  jwt.verify(token, 'your-secret-key', (err, user) => {
+  jwt.verify(token, JWT_SECRET, (err, user) => {
     if (err) return res.sendStatus(403);
-    req.user = user; // { userId, username }
+    req.user = user;
     next();
   });
 }
 
-// 6. Test route (to check if server works)
-app.get('/', (req, res) => {
+// 7. Test route
+app.get('/api/test', (req, res) => {
   res.json({ message: 'FlavorVault Backend is running!' });
 });
 
-// 7. User Registration
+// 8. User Registration
 app.post('/api/register', async (req, res) => {
   const { username, email, password } = req.body;
-  db.query('SELECT * FROM users WHERE email = ?', [email], async (err, results) => {
+  db.query('SELECT id FROM users WHERE email = ?', [email], async (err, results) => {
     if (err) return res.status(500).json({ error: 'Database error' });
-    if (results.length > 0) return res.status(400).json({ error: 'User already exists' });
+    if (results.length) return res.status(400).json({ error: 'User already exists' });
     const hashedPassword = await bcrypt.hash(password, 10);
     db.query(
       'INSERT INTO users (username, email, password_hash) VALUES (?, ?, ?)',
@@ -65,18 +70,18 @@ app.post('/api/register', async (req, res) => {
   });
 });
 
-// 8. User Login
+// 9. User Login
 app.post('/api/login', (req, res) => {
   const { email, password } = req.body;
-  db.query('SELECT * FROM users WHERE email = ?', [email], async (err, results) => {
+  db.query('SELECT id, username, email, password_hash FROM users WHERE email = ?', [email], async (err, results) => {
     if (err) return res.status(500).json({ error: 'Database error' });
-    if (results.length === 0) return res.status(400).json({ error: 'User not found' });
+    if (!results.length) return res.status(400).json({ error: 'User not found' });
     const user = results[0];
-    const isPasswordValid = await bcrypt.compare(password, user.password_hash);
-    if (!isPasswordValid) return res.status(400).json({ error: 'Invalid password' });
+    const valid = await bcrypt.compare(password, user.password_hash);
+    if (!valid) return res.status(400).json({ error: 'Invalid password' });
     const token = jwt.sign(
       { userId: user.id, username: user.username },
-      'your-secret-key',
+      JWT_SECRET,
       { expiresIn: '24h' }
     );
     res.json({
@@ -87,141 +92,156 @@ app.post('/api/login', (req, res) => {
   });
 });
 
-// 9. Recipe routes
-
-// Create new recipe
+// 10. Recipe CRUD (with auth where required)
+// Create
 app.post('/api/recipes', authenticateToken, (req, res) => {
   const { title, description, ingredients, instructions, category, prep_time, cook_time, servings, image_url, video_url } = req.body;
   const userId = req.user.userId;
-  const sql = `
-    INSERT INTO recipes 
-      (user_id, title, description, ingredients, instructions, category, prep_time, cook_time, servings, image_url, video_url) 
-    VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
-  `;
-  db.query(sql, [userId, title, description, ingredients, instructions, category, prep_time, cook_time, servings, image_url, video_url], (err, result) => {
-    if (err) return res.status(500).json({ error: 'Database error' });
-    res.json({ message: 'Recipe created', recipeId: result.insertId });
-  });
+  db.query(
+    `INSERT INTO recipes 
+        (user_id, title, description, ingredients, instructions, category, prep_time, cook_time, servings, image_url, video_url) 
+      VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)`,
+    [userId, title, description, ingredients, instructions, category, prep_time, cook_time, servings, image_url, video_url],
+    (err, result) => {
+      if (err) return res.status(500).json({ error: 'Database error' });
+      res.json({ message: 'Recipe created', recipeId: result.insertId });
+    }
+  );
 });
 
-// Get all recipes
+// Read all
 app.get('/api/recipes', (req, res) => {
-  db.query('SELECT * FROM recipes', (err, results) => {
-    if (err) return res.status(500).json({ error: 'Database error' });
-    res.json(results);
-  });
+  db.query(
+    `SELECT r.*, u.username 
+       FROM recipes r
+       JOIN users u ON r.user_id = u.id
+       ORDER BY r.created_at DESC`,
+    (err, results) => {
+      if (err) return res.status(500).json({ error: 'Database error' });
+      res.json(results);
+    }
+  );
 });
 
-// Get recipe details
+// Read one
 app.get('/api/recipes/:id', (req, res) => {
-  const { id } = req.params;
-  db.query('SELECT * FROM recipes WHERE id = ?', [id], (err, results) => {
-    if (err) return res.status(500).json({ error: 'Database error' });
-    if (results.length === 0) return res.status(404).json({ error: 'Recipe not found' });
-    res.json(results[0]);
-  });
+  const id = req.params.id;
+  db.query(
+    `SELECT r.*, u.username 
+       FROM recipes r
+       JOIN users u ON r.user_id = u.id
+       WHERE r.id = ?`,
+    [id],
+    (err, results) => {
+      if (err) return res.status(500).json({ error: 'Database error' });
+      if (!results.length) return res.status(404).json({ error: 'Recipe not found' });
+      res.json(results[0]);
+    }
+  );
 });
 
-// Update recipe (only owner)
+// Update
 app.put('/api/recipes/:id', authenticateToken, (req, res) => {
-  const { id } = req.params;
   const userId = req.user.userId;
   const { title, description, ingredients, instructions, category, prep_time, cook_time, servings, image_url, video_url } = req.body;
+  const { id } = req.params;
   db.query('SELECT user_id FROM recipes WHERE id = ?', [id], (err, results) => {
     if (err) return res.status(500).json({ error: 'Database error' });
-    if (results.length === 0) return res.status(404).json({ error: 'Recipe not found' });
+    if (!results.length) return res.status(404).json({ error: 'Recipe not found' });
     if (results[0].user_id !== userId) return res.status(403).json({ error: 'Not authorized' });
-    const sql = `
-      UPDATE recipes SET 
-        title=?, description=?, ingredients=?, instructions=?, category=?, prep_time=?, cook_time=?, servings=?, image_url=?, video_url=?
-      WHERE id=?
-    `;
-    db.query(sql, [title, description, ingredients, instructions, category, prep_time, cook_time, servings, image_url, video_url, id], (err) => {
-      if (err) return res.status(500).json({ error: 'Database error' });
-      res.json({ message: 'Recipe updated' });
-    });
+    db.query(
+      `UPDATE recipes SET 
+          title=?, description=?, ingredients=?, instructions=?, category=?, prep_time=?, cook_time=?, servings=?, image_url=?, video_url=?
+        WHERE id=?`,
+      [title, description, ingredients, instructions, category, prep_time, cook_time, servings, image_url, video_url, id],
+      err => {
+        if (err) return res.status(500).json({ error: 'Database error' });
+        res.json({ message: 'Recipe updated' });
+      }
+    );
   });
 });
 
-// Delete recipe (only owner)
+// Delete
 app.delete('/api/recipes/:id', authenticateToken, (req, res) => {
-  const { id } = req.params;
   const userId = req.user.userId;
+  const { id } = req.params;
   db.query('SELECT user_id FROM recipes WHERE id = ?', [id], (err, results) => {
     if (err) return res.status(500).json({ error: 'Database error' });
-    if (results.length === 0) return res.status(404).json({ error: 'Recipe not found' });
+    if (!results.length) return res.status(404).json({ error: 'Recipe not found' });
     if (results[0].user_id !== userId) return res.status(403).json({ error: 'Not authorized' });
-    db.query('DELETE FROM recipes WHERE id = ?', [id], (err) => {
+    db.query('DELETE FROM recipes WHERE id = ?', [id], err => {
       if (err) return res.status(500).json({ error: 'Database error' });
       res.json({ message: 'Recipe deleted' });
     });
   });
 });
 
-// 10. Favorites routes
+// 11. Favorites
 app.post('/api/favorites', authenticateToken, (req, res) => {
   const userId = req.user.userId;
   const { recipeId } = req.body;
-  const sql = 'INSERT INTO favorites (user_id, recipe_id) VALUES (?, ?)';
-  db.query(sql, [userId, recipeId], (err) => {
-    if (err) {
-      if (err.code === 'ER_DUP_ENTRY') return res.status(400).json({ error: 'Already favorited' });
-      return res.status(500).json({ error: 'Database error' });
-    }
+  db.query('INSERT INTO favorites (user_id, recipe_id) VALUES (?, ?)', [userId, recipeId], err => {
+    if (err && err.code === 'ER_DUP_ENTRY') return res.status(400).json({ error: 'Already favorited' });
+    if (err) return res.status(500).json({ error: 'Database error' });
     res.json({ message: 'Recipe added to favorites' });
   });
 });
-
 app.get('/api/favorites', authenticateToken, (req, res) => {
   const userId = req.user.userId;
-  const sql = `
-    SELECT r.* FROM recipes r
-    JOIN favorites f ON r.id = f.recipe_id
-    WHERE f.user_id = ?
-  `;
-  db.query(sql, [userId], (err, results) => {
-    if (err) return res.status(500).json({ error: 'Database error' });
-    res.json(results);
-  });
+  db.query(
+    `SELECT r.*, u.username 
+       FROM recipes r 
+       JOIN favorites f ON r.id = f.recipe_id 
+       JOIN users u ON r.user_id = u.id 
+       WHERE f.user_id = ?`,
+    [userId],
+    (err, results) => {
+      if (err) return res.status(500).json({ error: 'Database error' });
+      res.json(results);
+    }
+  );
 });
-
 app.delete('/api/favorites/:recipeId', authenticateToken, (req, res) => {
   const userId = req.user.userId;
   const recipeId = req.params.recipeId;
-  const sql = 'DELETE FROM favorites WHERE user_id = ? AND recipe_id = ?';
-  db.query(sql, [userId, recipeId], (err) => {
+  db.query('DELETE FROM favorites WHERE user_id = ? AND recipe_id = ?', [userId, recipeId], err => {
     if (err) return res.status(500).json({ error: 'Database error' });
     res.json({ message: 'Recipe removed from favorites' });
   });
 });
 
-// 11. Comments routes
+// 12. Comments
 app.post('/api/comments', authenticateToken, (req, res) => {
   const userId = req.user.userId;
   const { recipeId, content } = req.body;
-  const sql = 'INSERT INTO comments (user_id, recipe_id, content) VALUES (?, ?, ?)';
-  db.query(sql, [userId, recipeId, content], (err, result) => {
+  db.query('INSERT INTO comments (user_id, recipe_id, content) VALUES (?, ?, ?)', [userId, recipeId, content], (err, result) => {
     if (err) return res.status(500).json({ error: 'Database error' });
     res.json({ message: 'Comment added', commentId: result.insertId });
   });
 });
-
 app.get('/api/comments/:recipeId', (req, res) => {
-  const recipeId = req.params.recipeId;
-  const sql = `
-    SELECT c.id, c.content, c.created_at, u.username
-    FROM comments c
-    JOIN users u ON c.user_id = u.id
-    WHERE c.recipe_id = ?
-    ORDER BY c.created_at DESC
-  `;
-  db.query(sql, [recipeId], (err, results) => {
-    if (err) return res.status(500).json({ error: 'Database error' });
-    res.json(results);
-  });
+  db.query(
+    `SELECT c.id, c.content, c.created_at, u.username 
+       FROM comments c 
+       JOIN users u ON c.user_id = u.id 
+       WHERE c.recipe_id = ? 
+       ORDER BY c.created_at DESC`,
+    [req.params.recipeId],
+    (err, results) => {
+      if (err) return res.status(500).json({ error: 'Database error' });
+      res.json(results);
+    }
+  );
 });
 
-// 12. Start server
+// 13. Fallback frontend serving for client-side routing (non-API requests)
+app.use((req, res, next) => {
+  if (req.path.startsWith('/api')) return next();
+  res.sendFile(path.join(__dirname, '../frontend/index.html'));
+});
+
+// 14. Start server
 app.listen(PORT, () => {
   console.log(`Server running on http://localhost:${PORT}`);
 });

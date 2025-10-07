@@ -1,0 +1,122 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Recipe – FlavorVault</title>
+  <link rel="stylesheet" href="style.css" />
+  <script>
+    const API_BASE = 'http://localhost:3000/api';
+    async function loadRecipeDetail() {
+      const params = new URLSearchParams(window.location.search);
+      const id = params.get('id');
+      if (!id) {
+        document.getElementById('content').innerHTML = '<p>Recipe not found.</p>';
+        return;
+      }
+      try {
+        const res = await fetch(`${API_BASE}/recipes/${id}`);
+        const recipe = await res.json();
+        if (!res.ok) throw new Error(recipe.error || 'Failed to load');
+
+        const ingredients = (recipe.ingredients || '')
+          .split(/\r?\n/)
+          .filter(Boolean)
+          .map(i => `<li>${i}</li>`) 
+          .join('');
+
+        const instructions = (recipe.instructions || '')
+          .split(/\r?\n/)
+          .filter(Boolean)
+          .map(step => `<li>${step}</li>`) 
+          .join('');
+
+        const videoEmbed = recipe.video_url ? toYouTubeEmbed(recipe.video_url) : '';
+
+        document.title = `${recipe.title} – FlavorVault`;
+        document.getElementById('content').innerHTML = `
+          <div class="recipe-detail">
+            <h1>${recipe.title}</h1>
+            <p>${recipe.description || ''}</p>
+            <img src="${recipe.image_url || 'images/dish-1.jpg'}" alt="${recipe.title}" />
+
+            <div class="recipe-info">
+              <p><strong>Prep</strong>${recipe.prep_time || 0} mins</p>
+              <p><strong>Cook</strong>${recipe.cook_time || 0} mins</p>
+              <p><strong>Serves</strong>${recipe.servings || 1}</p>
+            </div>
+
+            <section class="ingredients">
+              <h2>Ingredients</h2>
+              <ul>${ingredients}</ul>
+            </section>
+
+            <section class="instructions">
+              <h2>Instructions</h2>
+              <ol>${instructions}</ol>
+            </section>
+
+            ${videoEmbed ? `
+            <section class="video-instruction">
+              <h2>Video</h2>
+              <div class="video-container">
+                <iframe src="${videoEmbed}" allowfullscreen></iframe>
+              </div>
+            </section>` : ''}
+
+            <div class="back-link"><a href="recipes.html">Back to Recipes</a></div>
+          </div>
+        `;
+      } catch (e) {
+        document.getElementById('content').innerHTML = `<p>Failed to load recipe.</p>`;
+        console.error(e);
+      }
+    }
+
+    function toYouTubeEmbed(url) {
+      try {
+        const u = new URL(url);
+        if (u.hostname.includes('youtu.be')) {
+          return `https://www.youtube.com/embed/${u.pathname.slice(1)}`;
+        }
+        if (u.hostname.includes('youtube.com')) {
+          const id = u.searchParams.get('v');
+          return id ? `https://www.youtube.com/embed/${id}` : '';
+        }
+      } catch { }
+      return '';
+    }
+
+    document.addEventListener('DOMContentLoaded', loadRecipeDetail);
+  </script>
+</head>
+
+<body>
+  <header>
+    <div class="container">
+      <h1 class="logo">FlavorVault</h1>
+      <nav>
+        <div class="menu-icon" onclick="document.querySelector('.nav-list').classList.toggle('active')">☰</div>
+        <ul class="nav-list">
+          <li><a href="index.html">Home</a></li>
+          <li class="active"><a href="recipes.html">Recipes</a></li>
+          <li><a href="about.html">About</a></li>
+          <li class="signup-btn"><a href="signup.html">Sign Up</a></li>
+        </ul>
+      </nav>
+    </div>
+  </header>
+
+  <main id="content"></main>
+
+  <footer>
+    <div>
+      <p>&copy; 2025 FlavorVault</p>
+    </div>
+  </footer>
+</body>
+
+</html>
+
+
