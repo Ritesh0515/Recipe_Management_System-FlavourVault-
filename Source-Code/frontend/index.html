@@ -2,10 +2,10 @@
 <html lang="en">
 
 <head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
     <title>FlavorVault</title>
-    <link rel="stylesheet" href="style.css">
+    <link rel="stylesheet" href="style.css" />
     <script src="script.js" defer></script>
 </head>
 
@@ -14,15 +14,12 @@
         <div class="container">
             <h1 class="logo">FlavorVault</h1>
             <nav>
-                <div class="menu-icon" onclick="toggleMenu()">&#9776;</div>
+                <div class="menu-icon" onclick="toggleMenu()">☰</div>
                 <ul class="nav-list">
-                    <li><a href="index.html" onclick="event.preventDefault(); location.href='index.html';">Home</a></li>
-                </li>
-                <li><a href="recipes.html"
-                    onclick="event.preventDefault(); location.href='recipes.html';">Recipes</a></li>
-                    <li><a href="about.html" onclick="event.preventDefault(); location.href='about.html';">About</a>
-                    <li class="signup-btn"><a href="signup.html"
-                            onclick="event.preventDefault(); location.href='signup.html';">Sign Up</a></li>
+                    <li><a href="index.html">Home</a></li>
+                    <li><a href="recipes.html">Recipes</a></li>
+                    <li><a href="about.html">About</a></li>
+                    <li class="signup-btn"><a href="signup.html">Sign Up</a></li>
                 </ul>
             </nav>
         </div>
@@ -32,15 +29,13 @@
         <div class="hero-section">
             <h2>Welcome to FlavorVault</h2>
             <p>
-            <p>Unlock a vault of irresistible recipes – discover, cook, and savor every bite.</p>
+                <p>Unlock a vault of irresistible recipes – discover, cook, and savor every bite.</p>
             </p>
 
             <form class="search-box" onsubmit="handleHomeSearch(event)">
                 <input type="text" id="home-search" placeholder="Search Recipes" />
                 <button type="submit">Search</button>
             </form>
-
-
         </div>
     </section>
 
@@ -60,32 +55,40 @@
         <h1>Featured Recipes</h1>
         <div class="recipe-section">
             <div class="recipe-card" data-category="dessert">
-                <img src="images/dish-1.jpg" alt="">
+                <img src="images/dish-1.jpg" alt="" />
                 <h2>Strawberry Custard</h2>
-                <p>Creamy homemade custard layered with fresh strawberries. A simple yet delightful dessert perfect for
-                    family gatherings.</p>
+                <p>
+                    Creamy homemade custard layered with fresh strawberries. A simple yet delightful dessert perfect for
+                    family gatherings.
+                </p>
 
                 <a href="recipes/strawberry-custard.html">View Recipe</a>
             </div>
             <div class="recipe-card" data-category="main">
-                <img src="images/grilled-chicken.jpg" alt="">
+                <img src="images/grilled-chicken.jpg" alt="" />
                 <h2>Grilled Chicken</h2>
-                <p>Tender chicken marinated with aromatic spices and grilled to perfection. A fully and protein-rich
-                    main course.</p>
+                <p>
+                    Tender chicken marinated with aromatic spices and grilled to perfection. A fully and protein-rich
+                    main course.
+                </p>
                 <a href="recipes/grilled-chicken.html">View Recipe</a>
             </div>
             <div class="recipe-card" data-category="appetizer">
-                <img src="images/dish-4.jpg" alt="">
+                <img src="images/dish-4.jpg" alt="" />
                 <h2>Fresh Salad</h2>
-                <p>Crisp mixed vegetables with a tangy dressing. Light, refreshing, and packed with nutrients - perfect
-                    to start any meal.</p>
+                <p>
+                    Crisp mixed vegetables with a tangy dressing. Light, refreshing, and packed with nutrients - perfect
+                    to start any meal.
+                </p>
                 <a href="recipes/salad.html">View Recipe</a>
             </div>
             <div class="recipe-card" data-category="beverage">
-                <img src="images/fresh-juice.jpg" alt="">
+                <img src="images/fresh-juice.jpg" alt="" />
                 <h2>Fresh Juice</h2>
-                <p>Natural fruit juice made from seasonal fruits. Refreshing, vitamin-rich, and naturally sweet -
-                    perfect for hot days. No preservatives.</p>
+                <p>
+                    Natural fruit juice made from seasonal fruits. Refreshing, vitamin-rich, and naturally sweet -
+                    perfect for hot days. No preservatives.
+                </p>
                 <a href="recipes/juice.html">View Recipe</a>
             </div>
         </div>

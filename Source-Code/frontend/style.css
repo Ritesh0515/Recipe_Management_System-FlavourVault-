@@ -1,35 +1,40 @@
-/* ─────────────────────────────────────────────────────────────────────────────
+/* ──────────────────────────────────────────────────────────────
    1. Global Reset & Base
-───────────────────────────────────────────────────────────────────────────── */
+────────────────────────────────────────────────────────────── */
 * {
   margin: 0;
   padding: 0;
   box-sizing: border-box;
   font-family: sans-serif;
 }
+
 body {
   width: 100%;
   min-height: 100vh;
   background-color: #f8f8f8;
 }
 
-/* ─────────────────────────────────────────────────────────────────────────────
+/* ──────────────────────────────────────────────────────────────
    2. Header & Navigation
-───────────────────────────────────────────────────────────────────────────── */
+────────────────────────────────────────────────────────────── */
 header {
   height: 60px;
   width: 100%;
   background: #222121;
   color: #f8f8f8;
-  display: flex;
-  align-items: center;
+  display: flex !important;
+  align-items: center !important;
+  padding: 0 !important;
 }
+
 .container {
   width: 90%;
   margin: 0 auto;
-  display: flex;
+  display: flex !important;
   justify-content: space-between;
-  align-items: center;
+  align-items: center !important;
+  height: 60px !important;
+  padding: 0 !important;
 }
 
 /* Mobile menu toggle */
@@ -39,6 +44,7 @@ header {
   cursor: pointer;
   display: block;
 }
+
 @media (min-width: 768px) {
   .menu-icon {
     display: none;
@@ -59,24 +65,28 @@ header {
   padding: 0;
   z-index: 999;
 }
+
 .nav-list.active {
   display: flex;
 }
 
 @media (min-width: 768px) {
   .nav-list {
-    display: flex;
-    position: static;
-    flex-direction: row;
-    background: none;
+    display: flex !important;
+    position: static !important;
+    flex-direction: row !important;
+    background: none !important;
     gap: 10px;
+    align-items: center !important;
+    height: 100% !important;
   }
 }
 
 /* Nav links */
 nav ul li {
-  margin-right: 0; /* reset default */
+  margin-right: 0;
 }
+
 nav ul li a {
   display: inline-block;
   padding: 10px 15px;
@@ -86,6 +96,25 @@ nav ul li a {
   border-radius: 5px;
   transition: color 0.3s ease, background 0.3s ease;
 }
+
+.nav-profile {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+}
+
+.nav-avatar {
+  width: 18px;
+  height: 18px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  background: #444;
+  border-radius: 50%;
+  font-size: 12px;
+  line-height: 1;
+}
+
 nav ul li a:hover {
   color: rgb(245, 37, 9);
 }
@@ -95,14 +124,15 @@ nav ul li.signup-btn a {
   background-color: rgb(245, 37, 9);
   color: #fff;
 }
+
 nav ul li.signup-btn.active a,
 nav ul li.signup-btn a:hover {
   background-color: #d32f2f;
 }
 
-/* ─────────────────────────────────────────────────────────────────────────────
+/* ──────────────────────────────────────────────────────────────
    3. Hero Section
-───────────────────────────────────────────────────────────────────────────── */
+────────────────────────────────────────────────────────────── */
 .hero {
   background: url(images/hero-image.jpg) center/cover no-repeat;
   color: #fff;
@@ -110,10 +140,12 @@ nav ul li.signup-btn a:hover {
   padding: 140px 0;
   margin-bottom: 20px;
 }
+
 .hero h2 {
   font-size: 36px;
   margin-bottom: 10px;
 }
+
 .hero p {
   font-size: 20px;
   margin-bottom: 10px;
@@ -125,6 +157,7 @@ nav ul li.signup-btn a:hover {
   margin: 15px auto;
   display: flex;
 }
+
 .search-box input {
   flex: 1;
   padding: 10px;
@@ -133,6 +166,7 @@ nav ul li.signup-btn a:hover {
   font-size: 1rem;
   outline: none;
 }
+
 .search-box button {
   padding: 10px 20px;
   border: none;
@@ -143,28 +177,29 @@ nav ul li.signup-btn a:hover {
   font-size: 1rem;
 }
 
-/* ─────────────────────────────────────────────────────────────────────────────
+/* ──────────────────────────────────────────────────────────────
    Recipe Section: Consistent Grid & Card Layout
-───────────────────────────────────────────────────────────────────────────── */
+────────────────────────────────────────────────────────────── */
 .recipe-section {
   width: 90%;
   margin: 0 auto;
   display: grid;
   grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
   gap: 20px;
-  justify-items: center;   /* Center cards when fewer items */
+  justify-items: center;
 }
 
 .recipe-card {
   background: #fff;
   border-radius: 10px;
   border: 1px solid #ccc;
-  box-shadow: 0 4px 8px rgba(0,0,0,0.1);
+  box-shadow: 0 4px 8px rgba(0, 0, 0, 0.1);
   display: flex;
   flex-direction: column;
   width: 100%;
-  max-width: 350px;        /* Prevent over-stretching */
+  max-width: 350px;
   overflow: hidden;
+  box-sizing: border-box;
 }
 
 .recipe-card img {
@@ -181,26 +216,33 @@ nav ul li.signup-btn a:hover {
 .recipe-card p {
   padding: 0 20px 20px;
   margin: 0;
-  flex-grow: 1;            /* Pushes button to bottom */
+  flex-grow: 1;
 }
 
+/* Make recipe card anchor a modern button */
 .recipe-card a {
-  display: block;
-  text-align: center;
-  padding: 15px 0;
-  background: #333;
-  color: #fff;
-  text-decoration: none;
-  border-top: 1px solid #ccc;
+  display: inline-block;
+  padding: 8px 16px;
+  border-radius: 20px;
+  font-weight: 550;
+  font-family: inherit;
+  font-size: 0.9rem;
+  border: none;
+  cursor: pointer;
   transition: background 0.3s ease;
-  margin-top: auto;        /* Ensures it’s always at bottom */
+  box-shadow: 0 2px 5px rgba(0, 0, 0, 0.1);
+  text-transform: uppercase;
+  text-align: center;
+  color: #fff;
+  background-color: rgb(245, 37, 9);
+  text-decoration: none;
+  margin: 10px 20px 20px;
 }
 
 .recipe-card a:hover {
-  background: rgb(245, 37, 9);
+  background-color: rgb(200, 20, 20);
 }
 
-/* Hidden cards no longer occupy space */
 .recipe-card.hidden {
   display: none;
 }
@@ -211,12 +253,14 @@ nav ul li.signup-btn a:hover {
   margin: 30px auto 15px;
   text-align: center;
 }
+
 .filter-buttons {
   display: flex;
   justify-content: center;
   flex-wrap: wrap;
   gap: 10px;
 }
+
 .filter-btn {
   padding: 10px 20px;
   border: 2px solid rgb(245, 37, 9);
@@ -226,15 +270,16 @@ nav ul li.signup-btn a:hover {
   cursor: pointer;
   transition: all 0.3s ease;
 }
+
 .filter-btn:hover,
 .filter-btn.active {
   background: rgb(245, 37, 9);
   color: #fff;
 }
 
-/* ─────────────────────────────────────────────────────────────────────────────
+/* ──────────────────────────────────────────────────────────────
    5. Sign-Up Page
-───────────────────────────────────────────────────────────────────────────── */
+────────────────────────────────────────────────────────────── */
 .auth-section {
   min-height: calc(100vh - 60px - 40px);
   display: flex;
@@ -243,34 +288,40 @@ nav ul li.signup-btn a:hover {
   background: #f8f8f8;
   padding: 60px 0;
 }
+
 .auth-container {
   background: #fff;
   padding: 30px 40px;
   border-radius: 10px;
-  box-shadow: 0 4px 12px rgba(0,0,0,0.1);
+  box-shadow: 0 4px 12px rgba(0, 0, 0, 0.1);
   max-width: 400px;
   width: 90%;
   text-align: center;
 }
+
 .auth-container h2 {
   margin-bottom: 20px;
   font-size: 24px;
 }
+
 .form-group {
   margin-bottom: 15px;
   text-align: left;
 }
+
 .form-group label {
   display: block;
   font-weight: 500;
   margin-bottom: 5px;
 }
+
 .form-group input {
   width: 100%;
   padding: 10px;
   border: 1px solid #ccc;
   border-radius: 5px;
 }
+
 #signup-form .signup-btn {
   width: 100%;
   padding: 10px;
@@ -282,84 +333,13 @@ nav ul li.signup-btn a:hover {
   cursor: pointer;
   transition: background-color 0.3s ease;
 }
+
 #signup-form .signup-btn:hover {
   background-color: #d32f2f;
 }
-.auth-toggle {
-  margin-top: 15px;
-  font-size: 14px;
-}
-.auth-toggle a {
-  color: rgb(245, 37, 9);
-  text-decoration: none;
-  font-weight: bold;
-}
 
-/* ─────────────────────────────────────────────────────────────────────────────
-   6. Footer
-───────────────────────────────────────────────────────────────────────────── */
-footer {
-  background: #333;
-  color: #fff;
-  text-align: center;
-  padding: 20px 0;
-}
-
-/* ─────────────────────────────────────────────────────────────────────────────
-   7. Responsive Typography Adjustments
-───────────────────────────────────────────────────────────────────────────── */
-@media (max-width: 768px) {
-  .hero h2 {
-    font-size: 28px;
-  }
-  .hero p {
-    font-size: 15px;
-  }
-}
-
-/* Rename your existing Sign-Up block header: */
-/* Auth Pages (Sign-Up & Login) */
-.auth-section {
-  min-height: calc(100vh - 60px - 40px);
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  background: #f8f8f8;
-  padding: 60px 0;
-}
-.auth-container {
-  background: #fff;
-  padding: 30px 40px;
-  border-radius: 10px;
-  box-shadow: 0 4px 12px rgba(0,0,0,0.1);
-  max-width: 400px;
-  width: 90%;
-  text-align: center;
-}
-.auth-container h2 {
-  margin-bottom: 20px;
-  font-size: 24px;
-}
-/* Form groups */
-.form-group {
-  margin-bottom: 15px;
-  text-align: left;
-}
-.form-group label {
-  display: block;
-  font-weight: 500;
-  margin-bottom: 5px;
-}
-.form-group input {
-  width: 100%;
-  padding: 10px;
-  border: 1px solid #ccc;
-  border-radius: 5px;
-  font-size: 1rem;
-  outline: none;
-}
-/* Buttons */
-.auth-container .signup-btn {
+/* Login button style matches signup button */
+#login-form .login-btn {
   width: 100%;
   padding: 10px;
   background-color: rgb(245, 37, 9);
@@ -369,25 +349,72 @@ footer {
   font-weight: bold;
   cursor: pointer;
   transition: background-color 0.3s ease;
-  text-transform: uppercase;
 }
-.auth-container .signup-btn:hover {
+
+#login-form .login-btn:hover {
   background-color: #d32f2f;
 }
-/* Toggle link */
+
 .auth-toggle {
   margin-top: 15px;
   font-size: 14px;
 }
+
 .auth-toggle a {
   color: rgb(245, 37, 9);
   text-decoration: none;
   font-weight: bold;
 }
 
-/* ─────────────────────────────────────────────────────────────────────────────
+/* ──────────────────────────────────────────────────────────────
+   6. Footer
+────────────────────────────────────────────────────────────── */
+footer {
+  background: #333;
+  color: #fff;
+  text-align: center;
+  padding: 20px 0;
+  margin-top: 40px;
+  width: 100%;
+  position: relative;
+}
+
+/* Sticky footer on short pages */
+/* Remove forced flex layout on body/html to prevent footer overlap */
+html,
+body {
+  height: 100%;
+}
+
+body {
+  min-height: 100vh;
+  display: flex;
+  flex-direction: column;
+}
+
+main {
+  flex: 1 0 auto;
+  display: block;
+}
+
+
+
+/* ──────────────────────────────────────────────────────────────
+   7. Responsive Typography Adjustments
+────────────────────────────────────────────────────────────── */
+@media (max-width: 768px) {
+  .hero h2 {
+    font-size: 28px;
+  }
+
+  .hero p {
+    font-size: 15px;
+  }
+}
+
+/* ──────────────────────────────────────────────────────────────
    8. Recipes Page Title Styling
-───────────────────────────────────────────────────────────────────────────── */
+────────────────────────────────────────────────────────────── */
 .recipes h1 {
   text-align: center;
   font-size: 2.2rem;
@@ -409,11 +436,12 @@ footer {
   opacity: 0.7;
 }
 
-
 /* About Page Hero */
 .about-hero {
-  background: linear-gradient(135deg, rgba(245,37,9,0.9), rgba(255,140,0,0.9)),
-              url('images/hero-image.jpg') center/cover no-repeat;
+  background: linear-gradient(135deg,
+      rgba(245, 37, 9, 0.9),
+      rgba(255, 140, 0, 0.9)),
+    url("images/hero-image.jpg") center/cover no-repeat;
   color: white;
   padding: 80px 20px;
   border-radius: 10px;
@@ -425,7 +453,6 @@ footer {
   box-sizing: border-box;
 }
 
-/* Text inside hero */
 .about-hero p {
   max-width: 600px;
   margin: 0 auto;
@@ -434,7 +461,6 @@ footer {
   line-height: 1.5;
 }
 
-/* Content grid for about cards */
 .about-content {
   display: grid;
   grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
@@ -445,7 +471,6 @@ footer {
   box-sizing: border-box;
 }
 
-/* Each info card */
 .about-card {
   background: #fff;
   border-radius: 15px;
@@ -456,12 +481,10 @@ footer {
   transition: transform 0.3s ease;
 }
 
-/* Hover effect for cards */
 .about-card:hover {
   transform: translateY(-5px);
 }
 
-/* Title in card */
 .about-card h3 {
   font-size: 1.8rem;
   color: rgb(245, 37, 9);
@@ -469,14 +492,11 @@ footer {
   font-weight: 700;
 }
 
-/* Text in card */
 .about-card p {
   font-size: 1rem;
   color: #555;
   line-height: 1.6;
 }
-
-
 
 /* Recipies page */
 .recipes-hero {
@@ -527,14 +547,12 @@ footer {
   margin-bottom: 20px;
 }
 
-/* Space below recipe cards before footer */
 .recipe-section,
 #recipe-list,
 .recipes {
-  margin-bottom: 60px; /* You can adjust this value to your liking */
+  margin-bottom: 60px;
 }
 
-/* Ensure footer has proper spacing above */
 footer {
   margin-top: 40px;
   padding: 20px 0;
@@ -543,10 +561,9 @@ footer {
   text-align: center;
 }
 
-/* ─────────────────────────────────────────────────────────────────────────────
+/* ──────────────────────────────────────────────────────────────
    Recipe Detail Page Styling
-───────────────────────────────────────────────────────────────────────────── */
-
+────────────────────────────────────────────────────────────── */
 /* Main recipe detail container */
 .recipe-detail {
   max-width: 800px;
@@ -554,7 +571,7 @@ footer {
   padding: 20px;
   background: #fff;
   border-radius: 15px;
-  box-shadow: 0 5px 15px rgba(0,0,0,0.1);
+  box-shadow: 0 5px 15px rgba(0, 0, 0, 0.1);
 }
 
 /* Recipe title */
@@ -567,7 +584,7 @@ footer {
 }
 
 /* Recipe description */
-.recipe-detail > p {
+.recipe-detail>p {
   font-size: 1.2rem;
   color: #666;
   text-align: center;
@@ -577,13 +594,13 @@ footer {
 }
 
 /* Main recipe image */
-.recipe-detail > img {
+.recipe-detail>img {
   width: 100%;
   max-height: 400px;
   object-fit: cover;
   border-radius: 10px;
   margin-bottom: 30px;
-  box-shadow: 0 4px 12px rgba(0,0,0,0.15);
+  box-shadow: 0 4px 12px rgba(0, 0, 0, 0.15);
 }
 
 /* Recipe info section (prep time, cook time, servings) */
@@ -689,10 +706,10 @@ footer {
   position: relative;
   width: 100%;
   height: 0;
-  padding-bottom: 56.25%; /* 16:9 aspect ratio */
+  padding-bottom: 56.25%;
   overflow: hidden;
   border-radius: 10px;
-  box-shadow: 0 4px 12px rgba(0,0,0,0.15);
+  box-shadow: 0 4px 12px rgba(0, 0, 0, 0.15);
 }
 
 .video-container iframe {
@@ -733,29 +750,29 @@ footer {
     margin: 20px auto;
     padding: 15px;
   }
-  
+
   .recipe-detail h1 {
     font-size: 2rem;
   }
-  
-  .recipe-detail > p {
+
+  .recipe-detail>p {
     font-size: 1rem;
   }
-  
+
   .recipe-info {
     flex-direction: column;
     gap: 15px;
   }
-  
+
   .recipe-detail h2 {
     font-size: 1.5rem;
   }
-  
+
   .instructions li {
     padding-left: 50px;
     font-size: 0.95rem;
   }
-  
+
   .instructions li::before {
     width: 25px;
     height: 25px;
@@ -768,32 +785,205 @@ footer {
     margin: 10px;
     padding: 10px;
   }
-  
+
   .recipe-detail h1 {
     font-size: 1.8rem;
   }
-  
+
   .recipe-info {
     padding: 15px;
   }
-  
+
   .ingredients li,
   .instructions li {
     font-size: 0.9rem;
   }
 }
 
-/* Profile page container */
+/* ──────────────────────────────────────────────────────────────
+   PROFILE PAGE LAYOUT FIXES
+────────────────────────────────────────────────────────────── */
+/* Stack profile page vertically, centered, with proper widths */
 .profile-page {
   margin: 40px auto;
   max-width: 900px;
+  width: 95%;
+  padding-bottom: 100px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
 }
 
-/* Recipe list styling reused for user recipes and favorites */
-.recipe-list {
-  display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+/* User info at top, wide and clean */
+.profile-hero {
+  display: flex;
+  align-items: center;
   gap: 20px;
+  background: #fff;
+  border-radius: 12px;
+  padding: 20px;
+  box-shadow: 0 6px 18px rgba(0, 0, 0, 0.06);
+  margin-bottom: 20px;
+  width: 100%;
+  max-width: 700px;
+}
+
+.profile-hero .avatar {
+  width: 64px;
+  height: 64px;
+  border-radius: 50%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 28px;
+  background: #f3f3f3;
+}
+
+.profile-hero .meta h1 {
+  margin: 0 0 4px 0;
+}
+
+.profile-hero .actions {
+  margin-top: 10px;
+}
+
+.btn-primary {
+  display: inline-block;
+  padding: 10px 18px;
+  background: rgb(245, 37, 9);
+  color: #fff;
+  border-radius: 25px;
+  text-decoration: none;
+  font-weight: 700;
+}
+
+/* Profile tabs in row under hero */
+.profile-tabs {
+  display: flex;
+  gap: 10px;
+  margin: 16px 0 20px 0;
+  width: 100%;
+  max-width: 700px;
+  justify-content: flex-start;
+}
+
+.profile-tabs .tab {
+  padding: 10px 16px;
+  border: 2px solid rgb(245, 37, 9);
+  background: #fff;
+  color: rgb(245, 37, 9);
+  border-radius: 25px;
+  cursor: pointer;
+}
+
+.profile-tabs .tab.active {
+  background: rgb(245, 37, 9);
+  color: #fff;
+}
+
+/* Profile content is vertical, centered */
+.profile-content {
+  width: 100%;
+  max-width: 700px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+}
+
+.profile-content .tab-panel {
+  display: none;
+}
+
+.profile-content .tab-panel.active {
+  display: block;
+}
+
+/* Section headings */
+.section-heading {
+  text-align: center;
+  font-size: 2rem;
+  font-weight: 700;
+  margin: 30px 0 20px;
+  color: #222121;
+}
+
+.section-subtitle {
+  text-align: center;
+  color: #777;
+  margin: -10px 0 25px;
+}
+
+/* Recipe list: single column by default, responsive grid large screens */
+/* Profile page recipe list: horizontal scrollable row */
+.recipe-list {
+  display: flex;
+  flex-direction: row;
+  gap: 20px;
+  width: 100%;
+  overflow-x: auto;
+  padding-bottom: 10px;
+  margin: 0 auto;
+  margin-bottom: 60px;
+  justify-content: flex-start;
+  align-items: stretch;
+  scrollbar-width: thin;
+  scrollbar-color: rgb(245, 37, 9) #eee;
+}
+
+/* Custom scrollbar for horizontal scroll */
+.recipe-list::-webkit-scrollbar {
+  height: 8px;
+}
+
+.recipe-list::-webkit-scrollbar-thumb {
+  background: rgb(245, 37, 9);
+  border-radius: 4px;
+}
+
+.recipe-list::-webkit-scrollbar-track {
+  background: #eee;
+  border-radius: 4px;
+}
+
+@media (max-width: 480px) {
+  .recipe-list {
+    gap: 10px;
+  }
+}
+
+/* Recipe card layout remains, but ensure size doesn't overflow grid */
+.recipe-card {
+  background: #fff;
+  border-radius: 10px;
+  border: 1px solid #ccc;
+  box-shadow: 0 4px 8px rgba(0, 0, 0, 0.1);
+  display: flex;
+  flex-direction: column;
+  width: 100%;
+  max-width: 350px;
+  overflow: hidden;
+  box-sizing: border-box;
+}
+
+/* For small mobile screens, ensure cards never overflow */
+@media (max-width: 480px) {
+
+  .profile-hero,
+  .profile-tabs,
+  .profile-content,
+  .recipe-list {
+    max-width: 98vw;
+    width: 100%;
+  }
+
+  .recipe-card {
+    max-width: 98vw;
+  }
+}
+
+/* Profile sections spacing */
+.profile-section {
+  margin-bottom: 40px;
 }
 
 /* Style favorite button */
@@ -804,28 +994,107 @@ footer {
   background-color: rgb(245, 37, 9);
   color: white;
   border: none;
-  border-radius: 5px;
+  border-radius: 20px;
   cursor: pointer;
 }
+
 .recipe-card button:hover {
   background-color: #d32f2f;
 }
 
+/* ──────────────────────────────────────────────────────────────
+   Toast notifications (simple popup)
+────────────────────────────────────────────────────────────── */
+.toast-container {
+  position: fixed;
+  top: 20px;
+  right: 20px;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  z-index: 9999;
+}
+
+.toast {
+  min-width: 220px;
+  max-width: 360px;
+  padding: 12px 14px;
+  border-radius: 8px;
+  color: #fff;
+  box-shadow: 0 6px 16px rgba(0, 0, 0, 0.15);
+  animation: fadeSlideIn 0.25s ease-out;
+}
+
+.toast.success {
+  background: #2e7d32;
+}
+
+.toast.error {
+  background: #c62828;
+}
+
+.toast.info {
+  background: #0277bd;
+}
+
+@keyframes fadeSlideIn {
+  from {
+    opacity: 0;
+    transform: translateY(-10px);
+  }
+
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
 /* Add-Recipe page adjustments */
 .add-recipe-page .container {
-  max-width: 700px;
-  margin: 40px auto;
+  max-width: 1000px;
+  margin: 24px auto;
+  width: 92%;
 }
+
 .recipe-form {
   background: white;
-  padding: 25px 30px;
-  border-radius: 15px;
+  padding: 20px 22px;
+  border-radius: 12px;
   box-shadow: 0 6px 18px rgba(0, 0, 0, 0.08);
 }
+
+/* removed tips/left column layout in favor of full-width form */
+.form-grid {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 24px;
+}
+
+.form-grid .col {
+  display: flex;
+  flex-direction: column;
+  gap: 15px;
+}
+
+@media (max-width: 900px) {
+  .form-grid {
+    grid-template-columns: 1fr;
+  }
+}
+
+.add-recipe-page .section-heading {
+  margin: 16px 0 8px;
+}
+
+.add-recipe-page .section-subtitle {
+  margin: 0 0 18px;
+}
+
 .recipe-form .form-group label {
   font-weight: 600;
   margin-bottom: 8px;
 }
+
 .recipe-form input[type="text"],
 .recipe-form input[type="url"],
 .recipe-form input[type="number"],
@@ -838,14 +1107,17 @@ footer {
   font-size: 1rem;
   box-sizing: border-box;
 }
+
 .recipe-form textarea {
   resize: vertical;
 }
+
 .recipe-form .form-actions {
   margin-top: 25px;
   display: flex;
   gap: 15px;
 }
+
 .recipe-form button.btn-primary {
   background-color: rgb(245, 37, 9);
   color: white;
@@ -856,19 +1128,144 @@ footer {
   cursor: pointer;
   transition: background-color 0.3s ease;
 }
+
 .recipe-form button.btn-primary:hover {
   background-color: #d32f2f;
 }
+
 .recipe-form a.btn-secondary {
   padding: 12px 20px;
   background-color: #eee;
   color: #444;
   border-radius: 25px;
   text-decoration: none;
-  font-weight: 600;
+  font-weight: 550;
+  font-family: inherit;
   text-align: center;
   flex-shrink: 0;
 }
+
 .recipe-form a.btn-secondary:hover {
   background-color: #ddd;
+}
+
+/* NAVBAR HEIGHT FIX - Force consistent navbar height */
+header {
+  height: 60px !important;
+  padding: 0 !important;
+  display: flex !important;
+  align-items: center !important;
+}
+
+.container {
+  display: flex !important;
+  align-items: center !important;
+  height: 60px !important;
+  padding: 0 !important;
+}
+
+nav {
+  height: 100% !important;
+  display: flex !important;
+  align-items: center !important;
+}
+
+@media (min-width: 768px) {
+  .nav-list {
+    display: flex !important;
+    align-items: center !important;
+    height: 100% !important;
+    margin: 0;
+    padding: 0;
+    gap: 10px;
+    position: static !important;
+    background: none !important;
+    flex-direction: row !important;
+  }
+}
+
+/* Add-recipe page fix: remove conflicting margins/padding from add-recipe main */
+.add-recipe-page-container {
+  max-width: 1000px;
+  margin: 40px auto 0 auto;
+  padding-bottom: 40px;
+  width: 92%;
+  display: block;
+}
+
+.add-recipe-page header {
+  flex-shrink: 0;
+}
+
+.add-recipe-page .container {
+  height: 60px;
+}
+
+/* Updated Edit/Delete Buttons with modern style */
+.card-actions {
+  display: flex;
+  gap: 0px;
+}
+
+.btn-secondary,
+.btn-danger {
+  padding: 8px 16px;
+  border-radius: 20px;
+  font-weight: 550;
+  font-family: inherit;
+  font-size: 0.9rem;
+  border: none;
+  cursor: pointer;
+  transition: background 0.3s ease;
+  box-shadow: 0 2px 5px rgba(0, 0, 0, 0.1);
+  text-transform: uppercase;
+}
+
+.btn-secondary {
+  background-color: #ffffff;
+  color: rgb(245, 37, 9);
+  border: 2px solid rgb(245, 37, 9);
+}
+
+.btn-secondary:hover {
+  background-color: rgb(245, 37, 9);
+  color: #ffffff;
+}
+
+.btn-danger {
+  background-color: rgb(220, 53, 69);
+  color: #fff;
+  border: 2px solid rgb(220, 53, 69);
+}
+
+.btn-danger:hover {
+  background-color: rgb(165, 38, 47);
+  border-color: rgb(165, 38, 47);
+}
+
+/* Common button style for all buttons (View, Edit, Delete) */
+.btn,
+.btn-secondary,
+.btn-danger {
+  padding: 6px 16px;
+  border-radius: 20px;
+  font-weight: 700;
+  font-size: 0.9rem;
+  border: none;
+  cursor: pointer;
+  transition: background 0.3s ease;
+  box-shadow: 0 2px 5px rgba(0, 0, 0, 0.1);
+  text-transform: uppercase;
+  display: inline-block;
+}
+
+/* Profile page footer fix */
+.profile-page + footer {
+  margin-top: 60px;
+  position: relative;
+}
+
+/* Profile page body fix */
+body:has(.profile-page) {
+  display: block !important;
 }

@@ -13,10 +13,7 @@ const PORT = process.env.PORT || 3000;
 const JWT_SECRET = process.env.JWT_SECRET || 'your-secret-key';
 
 // 3. Middleware
-app.use(cors({
-  origin: 'http://localhost:3000',
-  credentials: true
-}));
+app.use(cors());
 app.use(bodyParser.json());
 app.use(bodyParser.urlencoded({ extended: true }));
 
@@ -33,6 +30,29 @@ const db = mysql.createConnection({
 db.connect(err => {
   if (err) console.error('Database connection failed:', err);
   else console.log('Connected to MySQL database');
+  if (!err) {
+    // create essential tables if they don't exist to prevent signup failures
+    const createUsers = `
+      CREATE TABLE IF NOT EXISTS users (
+        id INT AUTO_INCREMENT PRIMARY KEY,
+        username VARCHAR(100) NOT NULL,
+        email VARCHAR(255) NOT NULL UNIQUE,
+        password_hash VARCHAR(255) NOT NULL,
+        created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP
+      ) ENGINE=InnoDB;
+    `;
+    db.query(createUsers, ce => {
+      if (ce) console.error('Failed to ensure users table:', ce);
+      else console.log('Users table ready');
+    });
+  }
+});
+// 6.a Health check (API + DB)
+app.get('/api/health', (req, res) => {
+  db.query('SELECT 1 AS ok', (err) => {
+    if (err) return res.status(500).json({ ok: false, error: 'DB not reachable', details: err.code || String(err) });
+    res.json({ ok: true });
+  });
 });
 
 // 6. Authentication middleware
@@ -54,17 +74,24 @@ app.get('/api/test', (req, res) => {
 
 // 8. User Registration
 app.post('/api/register', async (req, res) => {
+  console.log('POST /api/register', req.body && { email: req.body.email });
   const { username, email, password } = req.body;
   db.query('SELECT id FROM users WHERE email = ?', [email], async (err, results) => {
-    if (err) return res.status(500).json({ error: 'Database error' });
+    if (err) return res.status(500).json({ error: 'Database error', details: err.code || String(err) });
     if (results.length) return res.status(400).json({ error: 'User already exists' });
     const hashedPassword = await bcrypt.hash(password, 10);
     db.query(
       'INSERT INTO users (username, email, password_hash) VALUES (?, ?, ?)',
       [username, email, hashedPassword],
       (err, result) => {
-        if (err) return res.status(500).json({ error: 'Failed to create user' });
-        res.json({ message: 'User registered successfully', userId: result.insertId });
+        if (err) return res.status(500).json({ error: 'Failed to create user', details: err.code || String(err) });
+        const user = { id: result.insertId, username, email };
+        const token = jwt.sign(
+          { userId: user.id, username: user.username },
+          JWT_SECRET,
+          { expiresIn: '24h' }
+        );
+        res.json({ message: 'User registered successfully', token, user });
       }
     );
   });
@@ -72,9 +99,10 @@ app.post('/api/register', async (req, res) => {
 
 // 9. User Login
 app.post('/api/login', (req, res) => {
+  console.log('POST /api/login', req.body && { email: req.body.email });
   const { email, password } = req.body;
   db.query('SELECT id, username, email, password_hash FROM users WHERE email = ?', [email], async (err, results) => {
-    if (err) return res.status(500).json({ error: 'Database error' });
+    if (err) return res.status(500).json({ error: 'Database error', details: err.code || String(err) });
     if (!results.length) return res.status(400).json({ error: 'User not found' });
     const user = results[0];
     const valid = await bcrypt.compare(password, user.password_hash);
@@ -235,9 +263,28 @@ app.get('/api/comments/:recipeId', (req, res) => {
   );
 });
 
+// 13.a My Recipes (for profile)
+app.get('/api/my/recipes', authenticateToken, (req, res) => {
+  const userId = req.user.userId;
+  db.query(
+    `SELECT r.*, u.username 
+       FROM recipes r 
+       JOIN users u ON r.user_id = u.id 
+       WHERE r.user_id = ? 
+       ORDER BY r.created_at DESC`,
+    [userId],
+    (err, results) => {
+      if (err) return res.status(500).json({ error: 'Database error' });
+      res.json(results);
+    }
+  );
+});
+
 // 13. Fallback frontend serving for client-side routing (non-API requests)
-app.use((req, res, next) => {
-  if (req.path.startsWith('/api')) return next();
+// Express 5 no longer supports '*' path. Use a regex and exclude '/api'.
+// Also, if the path has an extension (e.g., .html, .css, .js, images), let static middleware handle it.
+app.get(/^\/(?!api).*/, (req, res, next) => {
+  if (path.extname(req.path)) return next();
   res.sendFile(path.join(__dirname, '../frontend/index.html'));
 });
 
