@@ -261,7 +261,8 @@ nav ul li.signup-btn a:hover {
   gap: 10px;
 }
 
-.filter-btn {
+/* General filter button style for all filter types */
+.filter-btn, .diet-filter-btn, .time-filter-btn {
   padding: 10px 20px;
   border: 2px solid rgb(245, 37, 9);
   background: #fff;
@@ -269,12 +270,15 @@ nav ul li.signup-btn a:hover {
   border-radius: 25px;
   cursor: pointer;
   transition: all 0.3s ease;
+  font-weight: 600;
 }
 
-.filter-btn:hover,
-.filter-btn.active {
+.filter-btn:hover, .filter-btn.active,
+.diet-filter-btn:hover, .diet-filter-btn.active,
+.time-filter-btn:hover, .time-filter-btn.active {
   background: rgb(245, 37, 9);
   color: #fff;
+  border-color: rgb(245, 37, 9);
 }
 
 /* ──────────────────────────────────────────────────────────────
@@ -1268,4 +1272,181 @@ nav {
 /* Profile page body fix */
 body:has(.profile-page) {
   display: block !important;
+}
+
+/* Enhanced Filter Styling */
+.filter-section {
+  background: #f8f9fa;
+  padding: 1.5rem;
+  border-radius: 12px;
+  margin: 2rem auto;
+  width: 90%;
+  border: 1px solid #e9ecef;
+}
+
+.filter-row {
+  display: flex;
+  flex-direction: column;
+  gap: 1.5rem;
+}
+
+.filter-group h4 {
+  margin-bottom: 0.5rem;
+  color: #333;
+  font-size: 1rem;
+  font-weight: 600;
+}
+
+.filter-buttons {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem;
+}
+
+.filter-btn, .diet-filter-btn, .time-filter-btn {
+  padding: 0.5rem 1rem;
+  background: white;
+  border: 2px solid #ddd;
+  border-radius: 20px;
+  cursor: pointer;
+  font-weight: 500;
+  font-size: 0.9rem;
+  transition: all 0.3s ease;
+}
+
+.filter-btn:hover, .diet-filter-btn:hover, .time-filter-btn:hover {
+  border-color: rgb(245, 37, 9);
+  color: rgb(245, 37, 9);
+}
+
+.filter-btn.active, .diet-filter-btn.active, .time-filter-btn.active {
+  background: rgb(245, 37, 9);
+  color: white;
+  border-color: rgb(245, 37, 9);
+}
+
+/* Favorite Button Styling */
+/* Favorite Button Styling - perfectly center SVG in circle */
+/* Favorite Button Styling - perfectly center SVG in circle */
+
+.favorite-btn {
+  position: absolute;
+  top: 14px;
+  right: 8px; /* Move button slightly left for better centering */
+  width: 36px;
+  height: 36px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background: #fff;
+  border: none;
+  border-radius: 50%;
+  box-shadow: 0 2px 6px rgba(0,0,0,0.08);
+  cursor: pointer;
+  transition: background 0.2s, transform 0.14s;
+  z-index: 2;
+  padding: 0;
+  user-select: none;
+  overflow: hidden;
+}
+
+.favorite-btn svg {
+  width: 24px;
+  height: 24px;
+  display: block;
+  margin-left: -9px;
+  margin-top: -3px; /* Move SVG slightly up */
+  pointer-events: none;
+}
+
+.favorite-btn:hover {
+  background: #ffeaea;
+  transform: scale(1.09);
+}
+
+.favorite-btn.favorited {
+  color: #ff6b6b;
+}
+
+.favorite-btn[aria-pressed="true"] {
+  background: #ff4d4d;
+}
+
+.favorite-btn[aria-pressed="true"] svg {
+  fill: #fff !important;
+  stroke: none !important;
+}
+
+.favorite-btn[aria-pressed="false"] svg {
+  fill: none !important;
+  stroke: #ff4d4d !important;
+}
+
+.recipe-card {
+  position: relative;
+}
+
+/* Responsive */
+@media (min-width: 768px) {
+  .filter-row {
+    flex-direction: row;
+    justify-content: space-between;
+  }
+  
+  .filter-group {
+    flex: 1;
+    margin-right: 2rem;
+  }
+  
+  .filter-group:last-child {
+    margin-right: 0;
+  }
+}
+
+.recipe-card {
+  position: relative; /* ensure favorite button can position inside */
+}
+.favorite-btn {
+  position: absolute;
+  top: 10px;
+  right: 10px;
+  border: none;
+  background: #fff;        /* Light neutral background */
+  padding: 4px;
+  width: 32px;
+  height: 32px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  cursor: pointer;
+  border-radius: 50%;
+  box-shadow: 0 2px 6px rgba(0,0,0,0.08);
+  transition: background 0.2s, transform 0.14s;
+  user-select: none;
+}
+
+.favorite-btn:hover {
+  background: #ffeaea;     /* Slightly tinted on hover */
+  transform: scale(1.09);
+}
+
+.favorite-btn svg {
+  width: 22px;
+  height: 22px;
+  display: block;
+  pointer-events: none;
+}
+
+.favorite-btn[aria-pressed="true"] {
+  background: #ff4d4d;      /* Bright red background when favorited */
+}
+
+.favorite-btn[aria-pressed="true"] svg {
+  fill: #fff !important;    /* White heart icon on red */
+  stroke: none !important;
+}
+
+.favorite-btn[aria-pressed="false"] svg {
+  fill: none !important;    /* Hollow heart when not favorited */
+  stroke: #ff4d4d !important;
 }
