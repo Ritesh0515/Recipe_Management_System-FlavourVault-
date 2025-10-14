@@ -28,10 +28,11 @@ const db = mysql.createConnection({
   database: 'flavorvault'
 });
 db.connect(err => {
-  if (err) console.error('Database connection failed:', err);
-  else console.log('Connected to MySQL database');
-  if (!err) {
-    // create essential tables if they don't exist to prevent signup failures
+  if (err) {
+    console.error('Database connection failed:', err);
+  } else {
+    console.log('Connected to MySQL database');
+    // Ensure users table exists
     const createUsers = `
       CREATE TABLE IF NOT EXISTS users (
         id INT AUTO_INCREMENT PRIMARY KEY,
@@ -45,12 +46,28 @@ db.connect(err => {
       if (ce) console.error('Failed to ensure users table:', ce);
       else console.log('Users table ready');
     });
+
+    // Ensure recipes table has `diet` column
+    const addDietColumn = `
+  ALTER TABLE recipes
+  ADD COLUMN diet VARCHAR(50) DEFAULT 'veg';
+`;
+    db.query(addDietColumn, ce => {
+      if (ce && ce.code !== 'ER_DUP_FIELDNAME') {
+        console.error('Failed to add diet column:', ce);
+      } else {
+        console.log('Diet column ensured in recipes table');
+      }
+    });
   }
 });
+
 // 6.a Health check (API + DB)
 app.get('/api/health', (req, res) => {
-  db.query('SELECT 1 AS ok', (err) => {
-    if (err) return res.status(500).json({ ok: false, error: 'DB not reachable', details: err.code || String(err) });
+  db.query('SELECT 1 AS ok', err => {
+    if (err) {
+      return res.status(500).json({ ok: false, error: 'DB not reachable', details: err.code || String(err) });
+    }
     res.json({ ok: true });
   });
 });
@@ -74,7 +91,6 @@ app.get('/api/test', (req, res) => {
 
 // 8. User Registration
 app.post('/api/register', async (req, res) => {
-  console.log('POST /api/register', req.body && { email: req.body.email });
   const { username, email, password } = req.body;
   db.query('SELECT id FROM users WHERE email = ?', [email], async (err, results) => {
     if (err) return res.status(500).json({ error: 'Database error', details: err.code || String(err) });
@@ -86,11 +102,7 @@ app.post('/api/register', async (req, res) => {
       (err, result) => {
         if (err) return res.status(500).json({ error: 'Failed to create user', details: err.code || String(err) });
         const user = { id: result.insertId, username, email };
-        const token = jwt.sign(
-          { userId: user.id, username: user.username },
-          JWT_SECRET,
-          { expiresIn: '24h' }
-        );
+        const token = jwt.sign({ userId: user.id, username: user.username }, JWT_SECRET, { expiresIn: '24h' });
         res.json({ message: 'User registered successfully', token, user });
       }
     );
@@ -99,7 +111,6 @@ app.post('/api/register', async (req, res) => {
 
 // 9. User Login
 app.post('/api/login', (req, res) => {
-  console.log('POST /api/login', req.body && { email: req.body.email });
   const { email, password } = req.body;
   db.query('SELECT id, username, email, password_hash FROM users WHERE email = ?', [email], async (err, results) => {
     if (err) return res.status(500).json({ error: 'Database error', details: err.code || String(err) });
@@ -107,29 +118,28 @@ app.post('/api/login', (req, res) => {
     const user = results[0];
     const valid = await bcrypt.compare(password, user.password_hash);
     if (!valid) return res.status(400).json({ error: 'Invalid password' });
-    const token = jwt.sign(
-      { userId: user.id, username: user.username },
-      JWT_SECRET,
-      { expiresIn: '24h' }
-    );
-    res.json({
-      message: 'Login successful',
-      token,
-      user: { id: user.id, username: user.username, email: user.email }
-    });
+    const token = jwt.sign({ userId: user.id, username: user.username }, JWT_SECRET, { expiresIn: '24h' });
+    res.json({ message: 'Login successful', token, user: { id: user.id, username: user.username, email: user.email } });
   });
 });
 
 // 10. Recipe CRUD (with auth where required)
 // Create
 app.post('/api/recipes', authenticateToken, (req, res) => {
-  const { title, description, ingredients, instructions, category, prep_time, cook_time, servings, image_url, video_url } = req.body;
+  const { title, description, ingredients, instructions, category, diet, prep_time, cook_time, servings, image_url, video_url } = req.body;
   const userId = req.user.userId;
+ // ADD THIS DEBUG:
+  console.log('=== CREATING RECIPE ===');
+  console.log('Title:', title);
+  console.log('Diet received:', diet);
+  console.log('Category:', category);
+  console.log('Full req.body:', req.body);
+
   db.query(
     `INSERT INTO recipes 
-        (user_id, title, description, ingredients, instructions, category, prep_time, cook_time, servings, image_url, video_url) 
-      VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)`,
-    [userId, title, description, ingredients, instructions, category, prep_time, cook_time, servings, image_url, video_url],
+      (user_id, title, description, ingredients, instructions, category, diet, prep_time, cook_time, servings, image_url, video_url) 
+     VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)`,
+    [userId, title, description, ingredients, instructions, category, diet, prep_time, cook_time, servings, image_url, video_url],
     (err, result) => {
       if (err) return res.status(500).json({ error: 'Database error' });
       res.json({ message: 'Recipe created', recipeId: result.insertId });
@@ -140,10 +150,10 @@ app.post('/api/recipes', authenticateToken, (req, res) => {
 // Read all
 app.get('/api/recipes', (req, res) => {
   db.query(
-    `SELECT r.*, u.username 
-       FROM recipes r
-       JOIN users u ON r.user_id = u.id
-       ORDER BY r.created_at DESC`,
+    `SELECT r.*, u.username, r.diet 
+     FROM recipes r
+     JOIN users u ON r.user_id = u.id
+     ORDER BY r.created_at DESC`,
     (err, results) => {
       if (err) return res.status(500).json({ error: 'Database error' });
       res.json(results);
@@ -155,10 +165,10 @@ app.get('/api/recipes', (req, res) => {
 app.get('/api/recipes/:id', (req, res) => {
   const id = req.params.id;
   db.query(
-    `SELECT r.*, u.username 
-       FROM recipes r
-       JOIN users u ON r.user_id = u.id
-       WHERE r.id = ?`,
+    `SELECT r.*, u.username, r.diet 
+     FROM recipes r
+     JOIN users u ON r.user_id = u.id
+     WHERE r.id = ?`,
     [id],
     (err, results) => {
       if (err) return res.status(500).json({ error: 'Database error' });
@@ -171,7 +181,7 @@ app.get('/api/recipes/:id', (req, res) => {
 // Update
 app.put('/api/recipes/:id', authenticateToken, (req, res) => {
   const userId = req.user.userId;
-  const { title, description, ingredients, instructions, category, prep_time, cook_time, servings, image_url, video_url } = req.body;
+  const { title, description, ingredients, instructions, category, diet, prep_time, cook_time, servings, image_url, video_url } = req.body;
   const { id } = req.params;
   db.query('SELECT user_id FROM recipes WHERE id = ?', [id], (err, results) => {
     if (err) return res.status(500).json({ error: 'Database error' });
@@ -179,9 +189,9 @@ app.put('/api/recipes/:id', authenticateToken, (req, res) => {
     if (results[0].user_id !== userId) return res.status(403).json({ error: 'Not authorized' });
     db.query(
       `UPDATE recipes SET 
-          title=?, description=?, ingredients=?, instructions=?, category=?, prep_time=?, cook_time=?, servings=?, image_url=?, video_url=?
-        WHERE id=?`,
-      [title, description, ingredients, instructions, category, prep_time, cook_time, servings, image_url, video_url, id],
+         title=?, description=?, ingredients=?, instructions=?, category=?, diet=?, prep_time=?, cook_time=?, servings=?, image_url=?, video_url=?
+       WHERE id=?`,
+      [title, description, ingredients, instructions, category, diet, prep_time, cook_time, servings, image_url, video_url, id],
       err => {
         if (err) return res.status(500).json({ error: 'Database error' });
         res.json({ message: 'Recipe updated' });
@@ -218,11 +228,11 @@ app.post('/api/favorites', authenticateToken, (req, res) => {
 app.get('/api/favorites', authenticateToken, (req, res) => {
   const userId = req.user.userId;
   db.query(
-    `SELECT r.*, u.username 
-       FROM recipes r 
-       JOIN favorites f ON r.id = f.recipe_id 
-       JOIN users u ON r.user_id = u.id 
-       WHERE f.user_id = ?`,
+    `SELECT r.*, u.username, r.diet 
+     FROM recipes r 
+     JOIN favorites f ON r.id = f.recipe_id 
+     JOIN users u ON r.user_id = u.id 
+     WHERE f.user_id = ?`,
     [userId],
     (err, results) => {
       if (err) return res.status(500).json({ error: 'Database error' });
@@ -267,11 +277,11 @@ app.get('/api/comments/:recipeId', (req, res) => {
 app.get('/api/my/recipes', authenticateToken, (req, res) => {
   const userId = req.user.userId;
   db.query(
-    `SELECT r.*, u.username 
-       FROM recipes r 
-       JOIN users u ON r.user_id = u.id 
-       WHERE r.user_id = ? 
-       ORDER BY r.created_at DESC`,
+    `SELECT r.*, u.username, r.diet 
+     FROM recipes r 
+     JOIN users u ON r.user_id = u.id 
+     WHERE r.user_id = ? 
+     ORDER BY r.created_at DESC`,
     [userId],
     (err, results) => {
       if (err) return res.status(500).json({ error: 'Database error' });

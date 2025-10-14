@@ -52,11 +52,12 @@
         <div class="filter-group">
           <h4>Diet Type:</h4>
           <div class="filter-buttons">
-            <button class="diet-filter-btn active" onclick="filterByDiet('all')">All</button>
-            <button class="diet-filter-btn" onclick="filterByDiet('veg')">Vegetarian</button>
-            <button class="diet-filter-btn" onclick="filterByDiet('non-veg')">Non-Veg</button>
-            <button class="diet-filter-btn" onclick="filterByDiet('vegan')">Vegan</button>
-            <button class="diet-filter-btn" onclick="filterByDiet('gluten-free')">Gluten-Free</button>
+            <button class="diet-filter-btn active" onclick="filterByDiet('all', event)">All</button>
+            <button class="diet-filter-btn" onclick="filterByDiet('veg', event)">Vegetarian</button>
+            <button class="diet-filter-btn" onclick="filterByDiet('non-veg', event)">Non-Veg</button>
+            <button class="diet-filter-btn" onclick="filterByDiet('vegan', event)">Vegan</button>
+            <button class="diet-filter-btn" onclick="filterByDiet('gluten-free', event)">Gluten-Free</button>
+
           </div>
         </div>
 
@@ -97,7 +98,7 @@
 
 <script>
   document.querySelectorAll('.filter-buttons').forEach(group => {
-    group.addEventListener('click', function(e) {
+    group.addEventListener('click', function (e) {
       if (e.target.tagName === 'BUTTON') {
         // Remove 'active' class from all buttons in this group
         group.querySelectorAll('button').forEach(btn => btn.classList.remove('active'));
@@ -107,7 +108,10 @@
     });
   });
 </script>
+
+
 </body>
+
 </html>
 
 </html>

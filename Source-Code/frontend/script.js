@@ -84,14 +84,13 @@ function createRecipeCard(r, isMine = false, isFavorited = false) {
   const card = document.createElement("div");
   card.className = "recipe-card";
   card.setAttribute("data-category", r.category || "all");
-  card.setAttribute("data-diet", r.dietType || "all");
+  card.setAttribute("data-diet", (r.diet || "all").toLowerCase().trim());
   const totalTime = (r.prep_time || 0) + (r.cook_time || 0);
   card.setAttribute("data-time", getTimeBucket(totalTime));
 
   card.innerHTML = `
     <img src="${r.image_url || "images/dish-1.jpg"}" alt="${r.title}">
-    <button class="favorite-btn" data-id="${
-      r.id
+    <button class="favorite-btn" data-id="${r.id
     }" aria-label="Favorite Recipe" aria-pressed="${isFavorited}">
       ${isFavorited ? filledHeartSVG() : outlinedHeartSVG()}
     </button>
@@ -100,14 +99,13 @@ function createRecipeCard(r, isMine = false, isFavorited = false) {
     <p class="recipe-author">By <strong>${r.username || "Unknown"}</strong></p>
     <div class="card-actions">
       <a href="recipe-detail.html?id=${r.id}">View</a>
-      ${
-        isMine
-          ? `
+      ${isMine
+      ? `
         <button class="btn-secondary edit-btn" data-id="${r.id}">Edit</button>
         <button class="btn-danger delete-btn" data-id="${r.id}">Delete</button>
       `
-          : ""
-      }
+      : ""
+    }
     </div>`;
 
   if (isMine) {
@@ -313,7 +311,6 @@ function filterByTime(time, event) {
   applyAllFilters();
 }
 
-
 // Apply all filters together
 function applyAllFilters() {
   let visibleCount = 0;
@@ -323,7 +320,8 @@ function applyAllFilters() {
       card.dataset.category === currentFilters.category;
     const matchDiet =
       currentFilters.diet === "all" ||
-      card.dataset.diet === currentFilters.diet;
+      (card.dataset.diet || "").toLowerCase().trim() === currentFilters.diet.toLowerCase().trim();
+
     const matchTime =
       currentFilters.time === "all" ||
       card.dataset.time === currentFilters.time;
@@ -349,9 +347,8 @@ function updateRecipeCount() {
   );
   const countDisplay = document.getElementById("recipe-count");
   if (countDisplay) {
-    countDisplay.textContent = `Showing ${visible.length} recipe${
-      visible.length !== 1 ? "s" : ""
-    }`;
+    countDisplay.textContent = `Showing ${visible.length} recipe${visible.length !== 1 ? "s" : ""
+      }`;
   }
 }
 
@@ -466,10 +463,18 @@ document.addEventListener("DOMContentLoaded", () => {
         const el = addRecipeForm.elements[f];
         if (el) el.value = r[f] || "";
       });
+
+      // Add this for diet prefill
+      const dietSelect = addRecipeForm.elements["diet"];
+      if (dietSelect && r.diet) {
+        dietSelect.value = r.diet;
+      }
+
       addRecipeForm.dataset.editing = "1";
       addRecipeForm.dataset.id = r.id;
       localStorage.removeItem("editingRecipe");
     }
+
 
     // Live preview bindings
     const bind = (id, handler) => {
@@ -736,4 +741,21 @@ function renderRecipeCard(recipe) {
     <a href="recipe-detail.html?id=${recipe.id}">View Recipe</a>
   `;
   return card;
+}
+
+function debugNewRecipe() {
+  const cards = document.querySelectorAll('.recipe-card');
+  console.log('=== NEW RECIPE DEBUG ===');
+  console.log('Total cards found:', cards.length);
+  
+  cards.forEach((card, index) => {
+    const title = card.querySelector('h2').textContent;
+    const dietAttr = card.getAttribute('data-diet');
+    console.log(`\nRecipe ${index + 1}: "${title}"`);
+    console.log(`  data-diet: "${dietAttr}"`);
+    console.log(`  data-category: "${card.getAttribute('data-category')}"`);
+    console.log(`  data-time: "${card.getAttribute('data-time')}"`);
+  });
+  
+  console.log('\nCurrent filters:', currentFilters);
 }
