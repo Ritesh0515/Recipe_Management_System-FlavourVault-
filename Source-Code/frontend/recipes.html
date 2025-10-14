@@ -48,7 +48,7 @@
             <button class="filter-btn" onclick="filterRecipes('salad')">Salads</button>
           </div>
         </div>
-        
+
         <div class="filter-group">
           <h4>Diet Type:</h4>
           <div class="filter-buttons">
@@ -59,7 +59,7 @@
             <button class="diet-filter-btn" onclick="filterByDiet('gluten-free')">Gluten-Free</button>
           </div>
         </div>
-        
+
         <div class="filter-group">
           <h4>Cooking Time:</h4>
           <div class="filter-buttons">
@@ -92,5 +92,22 @@
     </div>
   </footer>
 </body>
+
+<!-- Your existing HTML content -->
+
+<script>
+  document.querySelectorAll('.filter-buttons').forEach(group => {
+    group.addEventListener('click', function(e) {
+      if (e.target.tagName === 'BUTTON') {
+        // Remove 'active' class from all buttons in this group
+        group.querySelectorAll('button').forEach(btn => btn.classList.remove('active'));
+        // Add 'active' class to the clicked button
+        e.target.classList.add('active');
+      }
+    });
+  });
+</script>
+</body>
+</html>
 
 </html>

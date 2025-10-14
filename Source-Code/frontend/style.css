@@ -262,7 +262,9 @@ nav ul li.signup-btn a:hover {
 }
 
 /* General filter button style for all filter types */
-.filter-btn, .diet-filter-btn, .time-filter-btn {
+.filter-btn,
+.diet-filter-btn,
+.time-filter-btn {
   padding: 10px 20px;
   border: 2px solid rgb(245, 37, 9);
   background: #fff;
@@ -273,9 +275,13 @@ nav ul li.signup-btn a:hover {
   font-weight: 600;
 }
 
-.filter-btn:hover, .filter-btn.active,
-.diet-filter-btn:hover, .diet-filter-btn.active,
-.time-filter-btn:hover, .time-filter-btn.active {
+/* Style for hovered OR active filter buttons */
+.filter-btn.active,
+.filter-btn:hover,
+.diet-filter-btn.active,
+.diet-filter-btn:hover,
+.time-filter-btn.active,
+.time-filter-btn:hover {
   background: rgb(245, 37, 9);
   color: #fff;
   border-color: rgb(245, 37, 9);
@@ -1314,9 +1320,11 @@ body:has(.profile-page) {
   transition: all 0.3s ease;
 }
 
+
 .filter-btn:hover, .diet-filter-btn:hover, .time-filter-btn:hover {
   border-color: rgb(245, 37, 9);
-  color: rgb(245, 37, 9);
+  background: rgb(245, 37, 9);
+  color: #fff;
 }
 
 .filter-btn.active, .diet-filter-btn.active, .time-filter-btn.active {
@@ -1450,3 +1458,48 @@ body:has(.profile-page) {
   fill: none !important;    /* Hollow heart when not favorited */
   stroke: #ff4d4d !important;
 }
+
+.no-recipes {
+  text-align: center;
+  margin-top: 40px;
+  margin-bottom: 40px;
+  width: 100%;
+}
+
+.empty-state {
+  display: inline-block;
+  background: #fff4f0;
+  color: #e53935;
+  border-radius: 14px;
+  box-shadow: 0 2px 6px rgba(245,37,9,0.08);
+  padding: 38px 34px 24px 34px;
+  font-size: 1.2rem;
+}
+
+.empty-state h3 {
+  font-size: 1.5rem;
+  color: rgb(245,37,9);
+  margin-bottom: 8px;
+  font-weight: 700;
+}
+
+.empty-state a {
+  color: rgb(245,37,9);
+  font-weight: 600;
+  text-decoration: underline;
+}
+
+.empty-state p {
+  color: #222;
+  font-size: 1rem;
+}
+
+/* Force filter active style */
+.filter-btn.active,
+.diet-filter-btn.active,
+.time-filter-btn.active {
+  background: rgb(245, 37, 9) !important;
+  color: #fff !important;
+  border-color: rgb(245, 37, 9) !important;
+}
+

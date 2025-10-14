@@ -2,34 +2,38 @@
 
 // API base candidates (current origin first, then localhost)
 const API_BASES = [
-  'http://localhost:3000/api',
-  `${window.location.origin}/api`
+  "http://localhost:3000/api",
+  `${window.location.origin}/api`,
 ];
+
+let currentFilters = { category: 'all', diet: 'all', time: 'all' };
 
 // Toast utility
 function ensureToastContainer() {
-  let c = document.querySelector('.toast-container');
+  let c = document.querySelector(".toast-container");
   if (!c) {
-    c = document.createElement('div');
-    c.className = 'toast-container';
+    c = document.createElement("div");
+    c.className = "toast-container";
     document.body.appendChild(c);
   }
   return c;
 }
-function showToast(message, type = 'info', timeout = 2500) {
+function showToast(message, type = "info", timeout = 2500) {
   const container = ensureToastContainer();
-  const el = document.createElement('div');
+  const el = document.createElement("div");
   el.className = `toast ${type}`;
   el.textContent = message;
   container.appendChild(el);
-  setTimeout(() => { el.remove(); }, timeout);
+  setTimeout(() => {
+    el.remove();
+  }, timeout);
 }
 
 // Helper to compute time bucket for filtering
 function getTimeBucket(totalMins) {
-  if (totalMins < 30) return 'quick';
-  if (totalMins <= 60) return 'medium';
-  return 'long';
+  if (totalMins < 30) return "quick";
+  if (totalMins <= 60) return "medium";
+  return "long";
 }
 function filledHeartSVG() {
   return `<svg xmlns="http://www.w3.org/2000/svg" fill="#ff4d4d" viewBox="0 0 24 24" width="24" height="24">
@@ -47,7 +51,6 @@ function outlinedHeartSVG() {
   </svg>`;
 }
 
-
 // Resilient API fetch: try multiple base URLs in order
 async function apiFetch(endpoint, options) {
   let lastError;
@@ -59,211 +62,217 @@ async function apiFetch(endpoint, options) {
       lastError = e;
     }
   }
-  throw lastError || new Error('API fetch failed');
+  throw lastError || new Error("API fetch failed");
 }
 
 // ---------- Auth Utilities ----------
 function isLoggedIn() {
-  return localStorage.getItem('token') !== null;
+  return localStorage.getItem("token") !== null;
 }
 function getCurrentUser() {
-  const userStr = localStorage.getItem('user');
+  const userStr = localStorage.getItem("user");
   return userStr ? JSON.parse(userStr) : null;
 }
 function logout() {
-  localStorage.removeItem('token');
-  localStorage.removeItem('user');
-  window.location.href = 'index.html';
+  localStorage.removeItem("token");
+  localStorage.removeItem("user");
+  window.location.href = "index.html";
 }
 
 // Create a recipe card element, with optional Edit/Delete buttons
 function createRecipeCard(r, isMine = false, isFavorited = false) {
-  const card = document.createElement('div');
-  card.className = 'recipe-card';
-  card.setAttribute('data-category', r.category || 'all');
-  card.setAttribute('data-diet', r.dietType || 'all');
+  const card = document.createElement("div");
+  card.className = "recipe-card";
+  card.setAttribute("data-category", r.category || "all");
+  card.setAttribute("data-diet", r.dietType || "all");
   const totalTime = (r.prep_time || 0) + (r.cook_time || 0);
-  card.setAttribute('data-time', getTimeBucket(totalTime));
-  
+  card.setAttribute("data-time", getTimeBucket(totalTime));
+
   card.innerHTML = `
-    <img src="${r.image_url || 'images/dish-1.jpg'}" alt="${r.title}">
-    <button class="favorite-btn" data-id="${r.id}" aria-label="Favorite Recipe" aria-pressed="${isFavorited}">
+    <img src="${r.image_url || "images/dish-1.jpg"}" alt="${r.title}">
+    <button class="favorite-btn" data-id="${
+      r.id
+    }" aria-label="Favorite Recipe" aria-pressed="${isFavorited}">
       ${isFavorited ? filledHeartSVG() : outlinedHeartSVG()}
     </button>
     <h2>${r.title}</h2>
-    <p>${r.description || ''}</p>
-    <p class="recipe-author">By <strong>${r.username || 'Unknown'}</strong></p>
+    <p>${r.description || ""}</p>
+    <p class="recipe-author">By <strong>${r.username || "Unknown"}</strong></p>
     <div class="card-actions">
       <a href="recipe-detail.html?id=${r.id}">View</a>
-      ${isMine ? `
+      ${
+        isMine
+          ? `
         <button class="btn-secondary edit-btn" data-id="${r.id}">Edit</button>
         <button class="btn-danger delete-btn" data-id="${r.id}">Delete</button>
-      ` : ''}
+      `
+          : ""
+      }
     </div>`;
 
   if (isMine) {
-    card.querySelector('.edit-btn').onclick = () => startEdit(r);
-    card.querySelector('.delete-btn').onclick = () => deleteRecipe(r.id);
+    card.querySelector(".edit-btn").onclick = () => startEdit(r);
+    card.querySelector(".delete-btn").onclick = () => deleteRecipe(r.id);
   }
 
-  const favBtn = card.querySelector('.favorite-btn');
-  favBtn.addEventListener('click', async (e) => {
+  const favBtn = card.querySelector(".favorite-btn");
+  favBtn.addEventListener("click", async (e) => {
     e.stopPropagation();
     if (!isLoggedIn()) {
-      showToast('Please login to manage favorites.', 'info');
-      window.location.href = 'login.html';
+      showToast("Please login to manage favorites.", "info");
+      window.location.href = "login.html";
       return;
     }
     const recipeId = favBtn.dataset.id;
     try {
-      if (favBtn.getAttribute('aria-pressed') === 'true') {
+      if (favBtn.getAttribute("aria-pressed") === "true") {
         const res = await apiFetch(`/favorites/${recipeId}`, {
-          method: 'DELETE',
-          headers: { Authorization: `Bearer ${localStorage.getItem('token')}` }
+          method: "DELETE",
+          headers: { Authorization: `Bearer ${localStorage.getItem("token")}` },
         });
         if (res.ok) {
-          favBtn.setAttribute('aria-pressed', 'false');
+          favBtn.setAttribute("aria-pressed", "false");
           favBtn.innerHTML = outlinedHeartSVG();
-          showToast('Removed from favorites', 'success');
+          showToast("Removed from favorites", "success");
         } else {
           const data = await res.json();
-          showToast(data.error || 'Failed to remove favorite', 'error');
+          showToast(data.error || "Failed to remove favorite", "error");
         }
       } else {
-        const res = await apiFetch('/favorites', {
-          method: 'POST',
+        const res = await apiFetch("/favorites", {
+          method: "POST",
           headers: {
-            'Content-Type': 'application/json',
-            Authorization: `Bearer ${localStorage.getItem('token')}`
+            "Content-Type": "application/json",
+            Authorization: `Bearer ${localStorage.getItem("token")}`,
           },
-          body: JSON.stringify({ recipeId })
+          body: JSON.stringify({ recipeId }),
         });
         if (res.ok) {
-          favBtn.setAttribute('aria-pressed', 'true');
+          favBtn.setAttribute("aria-pressed", "true");
           favBtn.innerHTML = filledHeartSVG();
-          showToast('Added to favorites', 'success');
+          showToast("Added to favorites", "success");
         } else {
           const data = await res.json();
-          showToast(data.error || 'Failed to add favorite', 'error');
+          showToast(data.error || "Failed to add favorite", "error");
         }
       }
     } catch {
-      showToast('Network error managing favorites', 'error');
+      showToast("Network error managing favorites", "error");
     }
   });
 
   return card;
 }
 
-
-
 // --- Hardcoded featured recipes (always shown on home page) ---
 // Load and render all recipes (featured)
 async function loadFeaturedRecipes() {
   try {
-    const response = await apiFetch('/recipes');
+    const response = await apiFetch("/recipes");
     const recipes = await response.json();
-    const recipeSection = document.querySelector('.recipe-section');
+    const recipeSection = document.querySelector(".recipe-section");
     if (!recipeSection) return;
 
     let favoriteIds = [];
     if (isLoggedIn()) {
-      const favRes = await apiFetch('/favorites', {
-        headers: { Authorization: `Bearer ${localStorage.getItem('token')}` }
+      const favRes = await apiFetch("/favorites", {
+        headers: { Authorization: `Bearer ${localStorage.getItem("token")}` },
       });
       if (favRes.ok) {
         const favList = await favRes.json();
-        favoriteIds = favList.map(fav => fav.id || fav.recipeId);
+        favoriteIds = favList.map((fav) => fav.id || fav.recipeId);
       }
     }
 
     if (Array.isArray(recipes) && recipes.length > 0) {
-      recipeSection.innerHTML = '';
-      recipes.forEach(recipe => {
+      recipeSection.innerHTML = "";
+      recipes.forEach((recipe) => {
         const isFavorited = favoriteIds.includes(recipe.id);
         recipeSection.appendChild(createRecipeCard(recipe, false, isFavorited));
       });
     }
     updateRecipeCount();
   } catch (error) {
-    console.error('Failed to load recipes:', error);
+    console.error("Failed to load recipes:", error);
   }
 }
 
 async function loadMyRecipes() {
   if (!isLoggedIn()) return;
-  const container = document.getElementById('my-recipes');
+  const container = document.getElementById("my-recipes");
   if (!container) return;
-  
+
   try {
-    const res = await apiFetch('/my/recipes', {
-      headers: { 'Authorization': `Bearer ${localStorage.getItem('token')}` }
+    const res = await apiFetch("/my/recipes", {
+      headers: { Authorization: `Bearer ${localStorage.getItem("token")}` },
     });
     const list = await res.json();
 
-    const favRes = await apiFetch('/favorites', {
-      headers: { 'Authorization': `Bearer ${localStorage.getItem('token')}` }
+    const favRes = await apiFetch("/favorites", {
+      headers: { Authorization: `Bearer ${localStorage.getItem("token")}` },
     });
     let favoriteIds = [];
     if (favRes.ok) {
       const favList = await favRes.json();
-      favoriteIds = favList.map(fav => fav.id || fav.recipeId);
+      favoriteIds = favList.map((fav) => fav.id || fav.recipeId);
     }
 
-    container.innerHTML = '';
-    if (!res.ok) { 
-      container.innerHTML = `<p class="section-subtitle">Failed to fetch recipes.</p>`; 
-      return; 
+    container.innerHTML = "";
+    if (!res.ok) {
+      container.innerHTML = `<p class="section-subtitle">Failed to fetch recipes.</p>`;
+      return;
     }
-    if (!list.length) { 
-      document.getElementById('empty-mine').style.display = 'block'; 
-      return; 
+    if (!list.length) {
+      document.getElementById("empty-mine").style.display = "block";
+      return;
     }
-    document.getElementById('empty-mine').style.display = 'none';
-    list.forEach(r => container.appendChild(createRecipeCard(r, true, favoriteIds.includes(r.id))));
+    document.getElementById("empty-mine").style.display = "none";
+    list.forEach((r) =>
+      container.appendChild(
+        createRecipeCard(r, true, favoriteIds.includes(r.id))
+      )
+    );
   } catch (error) {
-    console.error('Failed to load my recipes:', error);
+    console.error("Failed to load my recipes:", error);
   }
 }
 
-
-
 // Delete a recipe and refresh lists
 async function deleteRecipe(id) {
-  if (!confirm('Are you sure you want to delete this recipe?')) return;
-  
+  if (!confirm("Are you sure you want to delete this recipe?")) return;
+
   try {
     await apiFetch(`/recipes/${id}`, {
-      method: 'DELETE',
-      headers: { Authorization: `Bearer ${localStorage.getItem('token')}` }
+      method: "DELETE",
+      headers: { Authorization: `Bearer ${localStorage.getItem("token")}` },
     });
-    showToast('Recipe deleted successfully', 'success');
+    showToast("Recipe deleted successfully", "success");
     loadFeaturedRecipes();
     loadMyRecipes();
   } catch (error) {
-    console.error('Failed to delete recipe:', error);
-    showToast('Failed to delete recipe', 'error');
+    console.error("Failed to delete recipe:", error);
+    showToast("Failed to delete recipe", "error");
   }
 }
 
 // Prefill the add-recipe form for editing
 function startEdit(r) {
-  localStorage.setItem('editingRecipe', JSON.stringify(r));
-  window.location.href = 'add-recipe.html';
+  localStorage.setItem("editingRecipe", JSON.stringify(r));
+  window.location.href = "add-recipe.html";
 }
 
 // Toggle mobile menu visibility
 function toggleMenu() {
-  const navList = document.querySelector('.nav-list');
-  navList.classList.toggle('active');
+  const navList = document.querySelector(".nav-list");
+  navList.classList.toggle("active");
 }
 
 // Update navigation based on login status
 function updateNavigation() {
-  const navList = document.querySelector('.nav-list');
+  const navList = document.querySelector(".nav-list");
   if (!navList) return;
-  const signupBtn = navList.querySelector('.signup-btn');
-  
+  const signupBtn = navList.querySelector(".signup-btn");
+
   if (isLoggedIn()) {
     const user = getCurrentUser();
     signupBtn.innerHTML = `
@@ -280,76 +289,88 @@ function updateNavigation() {
 }
 
 // Filter recipes by category
-function filterRecipes(category) {
-  const filterBtns = document.querySelectorAll('.filter-btn');
-  filterBtns.forEach(btn => btn.classList.remove('active'));
-  event.target.classList.add('active');
+function filterRecipes(category, event) {
+  // Remove all .filter-btn active classes
+  document.querySelectorAll('.filter-btn').forEach(btn => btn.classList.remove('active'));
+  if (event && event.target) event.target.classList.add('active');
+  currentFilters.category = category;
+  applyAllFilters();
+}
 
-  const recipeCards = document.querySelectorAll('.recipe-card');
-  recipeCards.forEach(card => {
-    if (category === 'all' || card.dataset.category === category) {
-      card.classList.remove('hidden');
-      card.style.display = 'block';
-    } else {
-      card.classList.add('hidden');
-      card.style.display = 'none';
-    }
+function filterByDiet(diet, event) {
+  // Remove all .diet-filter-btn active classes
+  document.querySelectorAll('.diet-filter-btn').forEach(btn => btn.classList.remove('active'));
+  if (event && event.target) event.target.classList.add('active');
+  currentFilters.diet = diet;
+  applyAllFilters();
+}
+
+function filterByTime(time, event) {
+  // Remove all .time-filter-btn active classes
+  document.querySelectorAll('.time-filter-btn').forEach(btn => btn.classList.remove('active'));
+  if (event && event.target) event.target.classList.add('active');
+  currentFilters.time = time;
+  applyAllFilters();
+}
+
+
+// Apply all filters together
+function applyAllFilters() {
+  let visibleCount = 0;
+  document.querySelectorAll(".recipe-card").forEach((card) => {
+    const matchCat =
+      currentFilters.category === "all" ||
+      card.dataset.category === currentFilters.category;
+    const matchDiet =
+      currentFilters.diet === "all" ||
+      card.dataset.diet === currentFilters.diet;
+    const matchTime =
+      currentFilters.time === "all" ||
+      card.dataset.time === currentFilters.time;
+    const show = matchCat && matchDiet && matchTime;
+    card.style.display = show ? "block" : "none";
+    card.classList.toggle("hidden", !show);
+    if (show) visibleCount++;
   });
-
   updateRecipeCount();
-  }
-  function filterByDiet(d, event) {
-    document.querySelectorAll('.diet-filter-btn').forEach(b => b.classList.remove('active'));
-    if (event && event.target) event.target.classList.add('active');
-    currentFilters.diet = d;
-    applyAllFilters();
-  }
 
-  // Filter by Time
-  function filterByTime(t, event) {
-    document.querySelectorAll('.time-filter-btn').forEach(b => b.classList.remove('active'));
-    if (event && event.target) event.target.classList.add('active');
-    currentFilters.time = t;
-    applyAllFilters();
+  const noRecipesEl = document.getElementById("no-recipes");
+  if (noRecipesEl) {
+    noRecipesEl.style.display = visibleCount === 0 ? "block" : "none";
   }
+}
 
-  // Apply all filters together
-  function applyAllFilters() {
-    document.querySelectorAll('.recipe-card').forEach(card => {
-      const matchCat  = currentFilters.category === 'all' || card.dataset.category === currentFilters.category;
-      const matchDiet = currentFilters.diet     === 'all' || card.dataset.diet     === currentFilters.diet;
-      const matchTime = currentFilters.time     === 'all' || card.dataset.time     === currentFilters.time;
-      const show = matchCat && matchDiet && matchTime;
-      card.style.display = show ? 'block' : 'none';
-      card.classList.toggle('hidden', !show);
-    });
-    updateRecipeCount();
-  }
 
 // Update recipe count display
 function updateRecipeCount() {
-  const visible = [...document.querySelectorAll('.recipe-card')]
-    .filter(card => !card.classList.contains('hidden') && card.style.display !== 'none');
-  const countDisplay = document.getElementById('recipe-count');
+  const visible = [...document.querySelectorAll(".recipe-card")].filter(
+    (card) =>
+      !card.classList.contains("hidden") && card.style.display !== "none"
+  );
+  const countDisplay = document.getElementById("recipe-count");
   if (countDisplay) {
-    countDisplay.textContent = 
-      `Showing ${visible.length} recipe${visible.length !== 1 ? 's' : ''}`;
+    countDisplay.textContent = `Showing ${visible.length} recipe${
+      visible.length !== 1 ? "s" : ""
+    }`;
   }
 }
 
 // Search recipes on listing page
 function searchRecipes() {
-  const filter = document.getElementById('recipe-search').value.trim().toLowerCase();
-  const cards = document.querySelectorAll('.recipe-card');
-  cards.forEach(card => {
-    const title = card.querySelector('h2').textContent.toLowerCase();
-    const desc  = card.querySelector('p').textContent.toLowerCase();
+  const filter = document
+    .getElementById("recipe-search")
+    .value.trim()
+    .toLowerCase();
+  const cards = document.querySelectorAll(".recipe-card");
+  cards.forEach((card) => {
+    const title = card.querySelector("h2").textContent.toLowerCase();
+    const desc = card.querySelector("p").textContent.toLowerCase();
     if (title.includes(filter) || desc.includes(filter)) {
-      card.classList.remove('hidden');
-      card.style.display = 'block';
+      card.classList.remove("hidden");
+      card.style.display = "block";
     } else {
-      card.classList.add('hidden');
-      card.style.display = 'none';
+      card.classList.add("hidden");
+      card.style.display = "none";
     }
   });
   updateRecipeCount();
@@ -358,254 +379,304 @@ function searchRecipes() {
 // Handle home search form
 function handleHomeSearch(event) {
   event.preventDefault();
-  const q = document.getElementById('home-search').value.trim();
-  if (!q) { alert('Please enter a search term.'); return; }
+  const q = document.getElementById("home-search").value.trim();
+  if (!q) {
+    alert("Please enter a search term.");
+    return;
+  }
   window.location.href = `recipes.html?search=${encodeURIComponent(q)}`;
 }
 
 // DOMContentLoaded initialization
-document.addEventListener('DOMContentLoaded', () => {
+document.addEventListener("DOMContentLoaded", () => {
   updateNavigation();
 
   // Auth guard for add-recipe.html
-  if (window.location.pathname.endsWith('add-recipe.html') && !isLoggedIn()) {
-    window.location.href = 'login.html';
+  if (window.location.pathname.endsWith("add-recipe.html") && !isLoggedIn()) {
+    window.location.href = "login.html";
     return;
   }
 
   // Home page: load recipes
-  if (window.location.pathname.endsWith('index.html') || window.location.pathname === '/') {
+  if (
+    window.location.pathname.endsWith("index.html") ||
+    window.location.pathname === "/"
+  ) {
     loadFeaturedRecipes();
   }
 
   // Recipes page: handle URL search param
-  if (window.location.pathname.endsWith('recipes.html')) {
+  if (window.location.pathname.endsWith("recipes.html")) {
     loadFeaturedRecipes();
     const params = new URLSearchParams(window.location.search);
-    const sq = params.get('search');
+    const sq = params.get("search");
     if (sq) {
       setTimeout(() => {
-        document.getElementById('recipe-search').value = sq;
+        document.getElementById("recipe-search").value = sq;
         searchRecipes();
       }, 100);
     }
   }
 
-// ...existing code...
+  // ...existing code...
 
-// Load and render all user-created recipes (for recipes.html only)
-async function loadAllUserRecipes() {
-  try {
-    const response = await apiFetch('/recipes');
-    const recipes = await response.json();
-    const recipeSection = document.querySelector('.recipe-section');
-    if (!recipeSection) return;
-    recipeSection.innerHTML = '';
-    if (Array.isArray(recipes) && recipes.length > 0) {
-      recipes.forEach(recipe => {
-        recipeSection.appendChild(createRecipeCard(recipe));
-      });
+  // Load and render all user-created recipes (for recipes.html only)
+  async function loadAllUserRecipes() {
+    try {
+      const response = await apiFetch("/recipes");
+      const recipes = await response.json();
+      const recipeSection = document.querySelector(".recipe-section");
+      if (!recipeSection) return;
+      recipeSection.innerHTML = "";
+      if (Array.isArray(recipes) && recipes.length > 0) {
+        recipes.forEach((recipe) => {
+          recipeSection.appendChild(createRecipeCard(recipe));
+        });
+      }
+      updateRecipeCount();
+    } catch (error) {
+      console.error("Failed to load recipes:", error);
     }
-    updateRecipeCount();
-  } catch (error) {
-    console.error('Failed to load recipes:', error);
   }
-}
 
   // Add-Recipe form handler
-  const addRecipeForm = document.getElementById('addRecipeForm');
+  const addRecipeForm = document.getElementById("addRecipeForm");
   if (addRecipeForm) {
-    if (!isLoggedIn()) { window.location.href = 'login.html'; return; }
-    
+    if (!isLoggedIn()) {
+      window.location.href = "login.html";
+      return;
+    }
+
     // Check if we're editing
-    const editingRecipe = localStorage.getItem('editingRecipe');
+    const editingRecipe = localStorage.getItem("editingRecipe");
     if (editingRecipe) {
       const r = JSON.parse(editingRecipe);
-      ['title','description','ingredients','instructions','category','prep_time','cook_time','servings','image_url','video_url']
-        .forEach(f => {
-          const el = addRecipeForm.elements[f];
-          if (el) el.value = r[f] || '';
-        });
-      addRecipeForm.dataset.editing = '1';
+      [
+        "title",
+        "description",
+        "ingredients",
+        "instructions",
+        "category",
+        "prep_time",
+        "cook_time",
+        "servings",
+        "image_url",
+        "video_url",
+      ].forEach((f) => {
+        const el = addRecipeForm.elements[f];
+        if (el) el.value = r[f] || "";
+      });
+      addRecipeForm.dataset.editing = "1";
       addRecipeForm.dataset.id = r.id;
-      localStorage.removeItem('editingRecipe');
+      localStorage.removeItem("editingRecipe");
     }
 
     // Live preview bindings
     const bind = (id, handler) => {
       const el = document.getElementById(id);
-      if (el) el.addEventListener('input', handler);
+      if (el) el.addEventListener("input", handler);
     };
-    bind('title', e => {
+    bind("title", (e) => {
       const v = e.target.value.trim();
-      const t = document.getElementById('preview-title');
-      if (t) t.textContent = v || 'Recipe Title';
+      const t = document.getElementById("preview-title");
+      if (t) t.textContent = v || "Recipe Title";
     });
-    bind('description', e => {
+    bind("description", (e) => {
       const v = e.target.value.trim();
-      const d = document.getElementById('preview-desc');
-      if (d) d.textContent = v || 'A short description of your delicious recipe.';
+      const d = document.getElementById("preview-desc");
+      if (d)
+        d.textContent = v || "A short description of your delicious recipe.";
     });
-    bind('category', e => {
+    bind("category", (e) => {
       const v = e.target.value;
-      const c = document.getElementById('preview-category');
-      if (c) c.textContent = v || 'Category';
+      const c = document.getElementById("preview-category");
+      if (c) c.textContent = v || "Category";
     });
     const updateTime = () => {
-      const prep = +document.getElementById('prep_time')?.value || 0;
-      const cook = +document.getElementById('cook_time')?.value || 0;
-      const t = document.getElementById('preview-time');
+      const prep = +document.getElementById("prep_time")?.value || 0;
+      const cook = +document.getElementById("cook_time")?.value || 0;
+      const t = document.getElementById("preview-time");
       if (t) t.textContent = `${prep + cook} mins`;
     };
-    bind('prep_time', updateTime);
-    bind('cook_time', updateTime);
-    bind('image_url', e => {
+    bind("prep_time", updateTime);
+    bind("cook_time", updateTime);
+    bind("image_url", (e) => {
       const v = e.target.value.trim();
-      const img = document.getElementById('preview-image');
-      if (img) img.src = v || 'images/dish-1.jpg';
+      const img = document.getElementById("preview-image");
+      if (img) img.src = v || "images/dish-1.jpg";
     });
-    
-    addRecipeForm.addEventListener('submit', async e => {
+
+    addRecipeForm.addEventListener("submit", async (e) => {
       e.preventDefault();
       try {
         const form = e.target;
         const data = Object.fromEntries(new FormData(form));
         data.prep_time = +data.prep_time;
         data.cook_time = +data.cook_time;
-        data.servings  = +data.servings;
-        
-        const method = form.dataset.editing ? 'PUT' : 'POST';
-        const url = form.dataset.editing 
-          ? `/recipes/${form.dataset.id}` 
-          : '/recipes';
-        
+        data.servings = +data.servings;
+
+        const method = form.dataset.editing ? "PUT" : "POST";
+        const url = form.dataset.editing
+          ? `/recipes/${form.dataset.id}`
+          : "/recipes";
+
         const res = await apiFetch(url, {
           method: method,
           headers: {
-            'Content-Type': 'application/json',
-            'Authorization': `Bearer ${localStorage.getItem('token')}`
+            "Content-Type": "application/json",
+            Authorization: `Bearer ${localStorage.getItem("token")}`,
           },
-          body: JSON.stringify(data)
+          body: JSON.stringify(data),
         });
         const result = await res.json();
         if (res.ok) {
-          showToast(form.dataset.editing ? 'Recipe updated successfully!' : 'Recipe added successfully!', 'success');
+          showToast(
+            form.dataset.editing
+              ? "Recipe updated successfully!"
+              : "Recipe added successfully!",
+            "success"
+          );
           loadFeaturedRecipes();
           loadMyRecipes();
-          window.location.href = 'recipes.html';
+          window.location.href = "recipes.html";
         } else {
-          showToast(result.message || result.error || 'Failed to save recipe', 'error');
+          showToast(
+            result.message || result.error || "Failed to save recipe",
+            "error"
+          );
         }
       } catch (err) {
         console.error(err);
-        showToast('Network error while saving recipe. Is the server running?', 'error');
+        showToast(
+          "Network error while saving recipe. Is the server running?",
+          "error"
+        );
       }
     });
   }
 
   // Profile page: load my recipes and favorites
-  if (window.location.pathname.endsWith('profile.html')) {
-    if (!isLoggedIn()) { window.location.href = 'login.html'; return; }
+  if (window.location.pathname.endsWith("profile.html")) {
+    if (!isLoggedIn()) {
+      window.location.href = "login.html";
+      return;
+    }
     // Fill hero
     const user = getCurrentUser();
-    const nameEl = document.getElementById('profile-username');
-    const emailEl = document.getElementById('profile-email');
-    if (nameEl) nameEl.textContent = user?.username || 'Your Profile';
-    if (emailEl) emailEl.textContent = user?.email || '';
+    const nameEl = document.getElementById("profile-username");
+    const emailEl = document.getElementById("profile-email");
+    if (nameEl) nameEl.textContent = user?.username || "Your Profile";
+    if (emailEl) emailEl.textContent = user?.email || "";
     // Tabs
-    const tabs = document.querySelectorAll('.profile-tabs .tab');
-    tabs.forEach(tab => tab.addEventListener('click', () => {
-      tabs.forEach(t => t.classList.remove('active'));
-      tab.classList.add('active');
-      const selected = tab.dataset.tab;
-      document.querySelectorAll('.tab-panel').forEach(p => p.classList.remove('active'));
-      document.getElementById(`tab-${selected}`)?.classList.add('active');
-    }));
+    const tabs = document.querySelectorAll(".profile-tabs .tab");
+    tabs.forEach((tab) =>
+      tab.addEventListener("click", () => {
+        tabs.forEach((t) => t.classList.remove("active"));
+        tab.classList.add("active");
+        const selected = tab.dataset.tab;
+        document
+          .querySelectorAll(".tab-panel")
+          .forEach((p) => p.classList.remove("active"));
+        document.getElementById(`tab-${selected}`)?.classList.add("active");
+      })
+    );
     loadProfile();
   }
 
   // Login form handler
-  const loginForm = document.getElementById('login-form');
+  const loginForm = document.getElementById("login-form");
   if (loginForm) {
-    loginForm.addEventListener('submit', async e => {
+    loginForm.addEventListener("submit", async (e) => {
       e.preventDefault();
       try {
         const { email, password } = Object.fromEntries(new FormData(loginForm));
         const res = await apiFetch(`/login`, {
-          method: 'POST',
-          headers: { 'Content-Type': 'application/json' },
-          body: JSON.stringify({ email, password })
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({ email, password }),
         });
         const data = await res.json();
         if (res.ok) {
-          localStorage.setItem('token', data.token);
-          localStorage.setItem('user', JSON.stringify(data.user));
-          showToast('Login successful! Redirecting...', 'success');
-          window.location.href = 'index.html';
+          localStorage.setItem("token", data.token);
+          localStorage.setItem("user", JSON.stringify(data.user));
+          showToast("Login successful! Redirecting...", "success");
+          window.location.href = "index.html";
         } else {
-          const msg = data.message || data.error || 'Login failed';
-          showToast(msg, 'error');
+          const msg = data.message || data.error || "Login failed";
+          showToast(msg, "error");
         }
       } catch (err) {
         console.error(err);
-        showToast('Network error while logging in. Is the server running?', 'error');
+        showToast(
+          "Network error while logging in. Is the server running?",
+          "error"
+        );
       }
     });
   }
 
   // Signup form handler
-  const signupForm = document.getElementById('signup-form');
+  const signupForm = document.getElementById("signup-form");
   if (signupForm) {
-    signupForm.addEventListener('submit', async e => {
+    signupForm.addEventListener("submit", async (e) => {
       e.preventDefault();
       try {
         const fd = Object.fromEntries(new FormData(signupForm));
-        if (fd.password !== fd['confirm-password']) {
-          const status = document.getElementById('signup-status');
-          if (status) status.textContent = 'Passwords do not match';
-          else alert('Passwords do not match');
+        if (fd.password !== fd["confirm-password"]) {
+          const status = document.getElementById("signup-status");
+          if (status) status.textContent = "Passwords do not match";
+          else alert("Passwords do not match");
           return;
         }
         const res = await apiFetch(`/register`, {
-          method: 'POST',
-          headers: { 'Content-Type': 'application/json' },
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
           body: JSON.stringify({
             username: fd.username,
             email: fd.email,
-            password: fd.password
-          })
+            password: fd.password,
+          }),
         });
         const data = await res.json();
         if (res.ok && data.token) {
-          localStorage.setItem('token', data.token);
-          localStorage.setItem('user', JSON.stringify(data.user));
-          showToast('Signup successful! Redirecting...', 'success');
-          window.location.href = 'index.html';
+          localStorage.setItem("token", data.token);
+          localStorage.setItem("user", JSON.stringify(data.user));
+          showToast("Signup successful! Redirecting...", "success");
+          window.location.href = "index.html";
         } else {
-          const msg = data.message || data.error || 'Signup failed';
-          showToast(msg, 'error');
+          const msg = data.message || data.error || "Signup failed";
+          showToast(msg, "error");
         }
       } catch (err) {
         console.error(err);
-        showToast('Network error while signing up. Is the server running?', 'error');
+        showToast(
+          "Network error while signing up. Is the server running?",
+          "error"
+        );
       }
     });
   }
 
-// Optional health check to help diagnose "network error"
-apiFetch(`/health`).then(r => r.ok ? null : Promise.reject()).catch(() => {
-  // only hint once on first load
-  if (!sessionStorage.getItem('fv_api_hint')) {
-    sessionStorage.setItem('fv_api_hint', '1');
-    showToast('Cannot reach API. Open site via http://localhost:3000', 'error', 4000);
-  }
-});
+  // Optional health check to help diagnose "network error"
+  apiFetch(`/health`)
+    .then((r) => (r.ok ? null : Promise.reject()))
+    .catch(() => {
+      // only hint once on first load
+      if (!sessionStorage.getItem("fv_api_hint")) {
+        sessionStorage.setItem("fv_api_hint", "1");
+        showToast(
+          "Cannot reach API. Open site via http://localhost:3000",
+          "error",
+          4000
+        );
+      }
+    });
 
   // Recipe search input Enter key
-  const searchInput = document.getElementById('recipe-search');
+  const searchInput = document.getElementById("recipe-search");
   if (searchInput) {
-    searchInput.addEventListener('keydown', e => {
-      if (e.key === 'Enter') {
+    searchInput.addEventListener("keydown", (e) => {
+      if (e.key === "Enter") {
         e.preventDefault();
         searchRecipes();
       }
@@ -617,11 +688,11 @@ apiFetch(`/health`).then(r => r.ok ? null : Promise.reject()).catch(() => {
 });
 
 // Close mobile menu when clicking outside
-document.addEventListener('click', event => {
-  const navList = document.querySelector('.nav-list');
-  const menuIcon = document.querySelector('.menu-icon');
+document.addEventListener("click", (event) => {
+  const navList = document.querySelector(".nav-list");
+  const menuIcon = document.querySelector(".menu-icon");
   if (!navList.contains(event.target) && !menuIcon.contains(event.target)) {
-    navList.classList.remove('active');
+    navList.classList.remove("active");
   }
 });
 
@@ -630,32 +701,38 @@ async function loadProfile() {
   try {
     await Promise.all([loadMyRecipes(), loadMyFavorites()]);
   } catch (e) {
-    console.error('Failed to load profile', e);
+    console.error("Failed to load profile", e);
   }
 }
 
 async function loadMyFavorites() {
-  const container = document.getElementById('my-favorites');
+  const container = document.getElementById("my-favorites");
   if (!container) return;
-  container.innerHTML = '';
+  container.innerHTML = "";
   const res = await apiFetch(`/favorites`, {
-    headers: { 'Authorization': `Bearer ${localStorage.getItem('token')}` }
+    headers: { Authorization: `Bearer ${localStorage.getItem("token")}` },
   });
   const list = await res.json();
-  if (!res.ok) { container.innerHTML = `<p class="section-subtitle">Failed to fetch favorites.</p>`; return; }
-  if (!list.length) { document.getElementById('empty-favorites').style.display = 'block'; return; }
-  document.getElementById('empty-favorites').style.display = 'none';
-  list.forEach(r => container.appendChild(renderRecipeCard(r)));
+  if (!res.ok) {
+    container.innerHTML = `<p class="section-subtitle">Failed to fetch favorites.</p>`;
+    return;
+  }
+  if (!list.length) {
+    document.getElementById("empty-favorites").style.display = "block";
+    return;
+  }
+  document.getElementById("empty-favorites").style.display = "none";
+  list.forEach((r) => container.appendChild(renderRecipeCard(r)));
 }
 
 function renderRecipeCard(recipe) {
-  const card = document.createElement('div');
-  card.className = 'recipe-card';
-  card.setAttribute('data-category', recipe.category || '');
+  const card = document.createElement("div");
+  card.className = "recipe-card";
+  card.setAttribute("data-category", recipe.category || "");
   card.innerHTML = `
-    <img src="${recipe.image_url || 'images/dish-1.jpg'}" alt="${recipe.title}">
+    <img src="${recipe.image_url || "images/dish-1.jpg"}" alt="${recipe.title}">
     <h2>${recipe.title}</h2>
-    <p>${recipe.description || ''}</p>
+    <p>${recipe.description || ""}</p>
     <a href="recipe-detail.html?id=${recipe.id}">View Recipe</a>
   `;
   return card;

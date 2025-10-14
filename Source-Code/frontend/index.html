@@ -60,6 +60,14 @@
             <!-- JavaScript will populate this with latest 4 recipes -->
             <div class="loading">Loading latest recipes...</div>
         </div>
+        <!-- No recipes message (hidden by default) -->
+        <div class="no-recipes" id="no-recipes" style="display: none;">
+            <div class="empty-state">
+                <h3>No recipes found</h3>
+                <p>Try adjusting your search or filter criteria, or <a href="add-recipe.html">add a new recipe</a>!</p>
+            </div>
+        </div>
+
     </section>
 
 
@@ -69,5 +77,16 @@
         </div>
     </footer>
 </body>
+<script>
+    document.querySelector('.filter-buttons').addEventListener('click', function (e) {
+        if (e.target.tagName === 'BUTTON') {
+            // Remove 'active' from all buttons
+            this.querySelectorAll('button').forEach(btn => btn.classList.remove('active'));
+            // Add 'active' to clicked button
+            e.target.classList.add('active');
+        }
+    });
+
+</script>
 
 </html>
